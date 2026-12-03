@@ -418,7 +418,7 @@ class ScenarioConfig(BaseModel):
 
 
 class SimTimeMode(str, Enum):
-    """SIM_TIME_MODE of sim-clock (utils/sim-clock). Empty: the simulators keep their own timing."""
+    """SIM_TIME_MODE of simulation_time_controller. Empty: the simulators keep their own timing."""
     DISABLED = ""
     REALTIME = "realtime"
     GATED = "gated"
@@ -426,7 +426,7 @@ class SimTimeMode(str, Enum):
 
 
 class RtFactor(str, Enum):
-    """SIM_RT_FACTOR of sim-clock: target real-time factor of SIM_TIME_MODE=realtime."""
+    """SIM_RT_FACTOR of simulation_time_controller: target real-time factor of SIM_TIME_MODE=realtime."""
     AUTO = "auto"
     X025 = "0.25"
     X05 = "0.5"
@@ -435,7 +435,7 @@ class RtFactor(str, Enum):
 
 
 class TimingConfig(BaseModel):
-    """Opt-in time control by sim-clock."""
+    """Opt-in time control by simulation_time_controller."""
 
     sim_time_mode: SimTimeMode = SimTimeMode.DISABLED
     sim_rt_factor: RtFactor = RtFactor.AUTO
@@ -541,7 +541,7 @@ class SimulationConfig(BaseModel):
 
     @env_export("CARLA_BRIDGE_PASSIVE")
     def export_carla_bridge_passive(self) -> bool:
-        """With CARLA, sim-clock ticks the world when SIM_TIME_MODE is set, so the bridge is passive."""
+        """With CARLA, simulation_time_controller ticks the world when SIM_TIME_MODE is set, so the bridge is passive."""
         return (self.timing.sim_time_mode != SimTimeMode.DISABLED
                 and self.additional.simulation == SimulationProfile.CARLA)
 
@@ -1307,7 +1307,7 @@ class SimulationConfig(BaseModel):
         mode = self.timing.sim_time_mode
         return UiSection(
             title="Time Control",
-            description="Opt-in time control by sim-clock.",
+            description="Opt-in time control by simulation_time_controller.",
             fields=(
                 UiField(
                     path="timing.sim_time_mode",
@@ -1343,7 +1343,7 @@ class SimulationConfig(BaseModel):
                     label="Gate Participants",
                     description=(
                         "Comma-separated ids that acknowledge each step on /simulation/step_done "
-                        "(see utils/sim-clock/examples/ack_example.py). id@P: acknowledges at most "
+                        "(see simulation_time_controller's gate_participant_example). id@P: acknowledges at most "
                         "every P sim seconds."
                     ),
                     control="text",

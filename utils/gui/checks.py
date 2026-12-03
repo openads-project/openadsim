@@ -439,7 +439,7 @@ def validate_config(config: SimulationConfig, repo_root: Optional[Path] = None) 
 
 
 def _validate_timing(config: SimulationConfig, result: ValidationResult):
-    """sim-clock (SIM_TIME_MODE)."""
+    """simulation_time_controller (SIM_TIME_MODE)."""
     timing = config.timing
     if timing.sim_time_mode == SimTimeMode.GATED and not (timing.gate_participants or timing.gate_topics):
         result.errors.append(

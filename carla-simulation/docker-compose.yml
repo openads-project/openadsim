@@ -8,6 +8,7 @@ include:
   - carla_spawn_objects/docker-compose.yml
   - carla_converter/docker-compose.yml
   - simulation_adapter/docker-compose.yml
+  - simulation_time_controller/docker-compose.yml
 
   # control
   - carla_ackermann_control/docker-compose.yml
