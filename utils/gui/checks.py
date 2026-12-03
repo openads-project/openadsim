@@ -433,27 +433,44 @@ def validate_config(config: SimulationConfig, repo_root: Optional[Path] = None) 
             )
         )
 
-    _validate_timing(config, result)
+    _validate_timing(config, result, repo_root)
 
     return result
 
 
-def _validate_timing(config: SimulationConfig, result: ValidationResult):
-    """simulation_time_controller (SIM_TIME_MODE)."""
-    timing = config.timing
-    if timing.sim_time_mode == SimTimeMode.GATED and not (timing.gate_participants or timing.gate_topics):
+def time_controller_params_file(config: SimulationConfig, repo_root: Path) -> Path:
+    """Default params.yml of simulation_time_controller for the selected simulation (SIM_TIME_PARAMS is not
+    part of the GUI configuration)."""
+    folder = "sumo-simulation" if config.additional.simulation == SimulationProfile.SUMO else "carla-simulation"
+    return repo_root / folder / "simulation_time_controller" / "params.yml"
+
+
+def _read_params_strings(path: Path, names: tuple[str, ...]) -> dict[str, str]:
+    """String parameters of a flat ROS params file, without a YAML dependency."""
+    values = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        key, sep, value = line.split("#", 1)[0].partition(":")
+        if sep and key.strip() in names:
+            values[key.strip()] = value.strip().strip("\"'")
+    return values
+
+
+def _validate_timing(config: SimulationConfig, result: ValidationResult, repo_root: Optional[Path]):
+    """simulation_time_controller (SIM_TIME_MODE): gated needs gate members in its params.yml."""
+    if config.timing.sim_time_mode != SimTimeMode.GATED or repo_root is None:
+        return
+    params_file = time_controller_params_file(config, repo_root)
+    if not params_file.is_file():
+        return
+    members = _read_params_strings(params_file, ("gate_participants", "gate_topics"))
+    if not any(members.values()):
         result.errors.append(
             ValidationIssue(
-                path="timing.gate_participants",
-                message="SIM_TIME_MODE=gated needs GATE_PARTICIPANTS or GATE_TOPICS",
-            )
-        )
-    if timing.sim_time_mode != SimTimeMode.GATED and (timing.gate_participants or timing.gate_topics):
-        result.warnings.append(
-            ValidationIssue(
-                path="timing.gate_participants",
-                message="GATE_PARTICIPANTS and GATE_TOPICS are only used with SIM_TIME_MODE=gated",
-                level="warning",
+                path="timing.sim_time_mode",
+                message=(
+                    "SIM_TIME_MODE=gated needs gate_participants or gate_topics in "
+                    f"{params_file.relative_to(repo_root)}"
+                ),
             )
         )
 

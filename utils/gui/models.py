@@ -425,26 +425,14 @@ class SimTimeMode(str, Enum):
     FAST = "fast"
 
 
-class RtFactor(str, Enum):
-    """SIM_RT_FACTOR of simulation_time_controller: target real-time factor of SIM_TIME_MODE=realtime."""
-    AUTO = "auto"
-    X025 = "0.25"
-    X05 = "0.5"
-    X075 = "0.75"
-    X1 = "1.0"
-
-
 class TimingConfig(BaseModel):
-    """Opt-in time control by simulation_time_controller."""
+    """Opt-in time control by simulation_time_controller. Only the mode is an environment variable; the
+    real-time factor, gate members and timeouts are in its params.yml (SIM_TIME_PARAMS)."""
 
     sim_time_mode: SimTimeMode = SimTimeMode.DISABLED
-    sim_rt_factor: RtFactor = RtFactor.AUTO
-    gate_participants: str = ""
-    gate_topics: str = ""
 
     def normalize(self):
-        self.gate_participants = ",".join(p.strip() for p in self.gate_participants.split(",") if p.strip())
-        self.gate_topics = ",".join(t.strip() for t in self.gate_topics.split(",") if t.strip())
+        pass
 
 
 class AdditionalOptionsConfig(BaseModel):
@@ -531,7 +519,7 @@ class SimulationConfig(BaseModel):
         ("### Additional Options", ["USE_SIM_TIME", "ROS_TRACING"]),
         (
             "### Time Control",
-            ["SIM_TIME_MODE", "SIM_RT_FACTOR", "GATE_PARTICIPANTS", "GATE_TOPICS", "CARLA_BRIDGE_PASSIVE"],
+            ["SIM_TIME_MODE", "CARLA_BRIDGE_PASSIVE"],
         ),
     ]
     OPTIONAL_EMPTY_ENV_KEYS: ClassVar[set[str]] = {"COMPOSE_FILE"}
@@ -862,9 +850,6 @@ class SimulationConfig(BaseModel):
 
         timing = TimingConfig(
             sim_time_mode=cls._parse_enum(SimTimeMode, env_vars.get("SIM_TIME_MODE", ""), SimTimeMode.DISABLED),
-            sim_rt_factor=cls._parse_enum(RtFactor, env_vars.get("SIM_RT_FACTOR", "auto"), RtFactor.AUTO),
-            gate_participants=env_vars.get("GATE_PARTICIPANTS", ""),
-            gate_topics=env_vars.get("GATE_TOPICS", ""),
         )
 
         return cls(
@@ -1304,10 +1289,13 @@ class SimulationConfig(BaseModel):
                 self._timing_ui_section()]
 
     def _timing_ui_section(self) -> UiSection:
-        mode = self.timing.sim_time_mode
         return UiSection(
             title="Time Control",
-            description="Opt-in time control by simulation_time_controller.",
+            description=(
+                "Opt-in time control by simulation_time_controller. The real-time factor, gate members and "
+                "timeouts are set in carla-simulation/simulation_time_controller/params.yml "
+                "(sumo-simulation/... for SUMO), or in another file selected with SIM_TIME_PARAMS."
+            ),
             fields=(
                 UiField(
                     path="timing.sim_time_mode",
@@ -1322,44 +1310,6 @@ class SimulationConfig(BaseModel):
                     control="select",
                     options=tuple(m.value for m in SimTimeMode),
                     empty_option_label="Off",
-                ),
-                UiField(
-                    path="timing.sim_rt_factor",
-                    env_name="SIM_RT_FACTOR",
-                    label="Real-Time Factor",
-                    description=(
-                        "Target factor of realtime mode. auto: the largest of 1.0, 0.75, 0.5, 0.25 that the "
-                        "simulation sustains, measured during the warm-up. Below 1.0 the system under test "
-                        "gets 1/X more time than in reality: failing is conclusive, passing needs hardware "
-                        "that is 1/X faster."
-                    ),
-                    control="select",
-                    options=tuple(f.value for f in RtFactor),
-                    disabled=mode != SimTimeMode.REALTIME,
-                ),
-                UiField(
-                    path="timing.gate_participants",
-                    env_name="GATE_PARTICIPANTS",
-                    label="Gate Participants",
-                    description=(
-                        "Comma-separated ids that acknowledge each step on /simulation/step_done "
-                        "(see simulation_time_controller's gate_participant_example). id@P: acknowledges at most "
-                        "every P sim seconds."
-                    ),
-                    control="text",
-                    disabled=mode != SimTimeMode.GATED,
-                ),
-                UiField(
-                    path="timing.gate_topics",
-                    env_name="GATE_TOPICS",
-                    label="Gate Topics",
-                    description=(
-                        "Comma-separated output topics with a header; a step is done when a message "
-                        "stamped at or after it arrives. For systems under test that cannot acknowledge. "
-                        "topic@P: publishes at most every P sim seconds (e.g. a LiDAR with sensor_tick 0.1)."
-                    ),
-                    control="text",
-                    disabled=mode != SimTimeMode.GATED,
                 ),
             ),
         )

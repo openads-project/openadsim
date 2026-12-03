@@ -7,7 +7,8 @@ include:
 services:
 
   # opt-in: with SIM_TIME_MODE empty it idles and CARLA keeps its own timing;
-  # with SIM_TIME_MODE set, carla-ros-bridge has to be passive (CARLA_BRIDGE_PASSIVE=true)
+  # with SIM_TIME_MODE set, carla-ros-bridge has to be passive (CARLA_BRIDGE_PASSIVE=true).
+  # Everything else is in ./params.yml, or in the repository-relative file SIM_TIME_PARAMS.
   simulation-time-controller:
     profiles:
       - carla
@@ -27,17 +28,10 @@ services:
       STATUS_TOPIC: /simulation/clock_status
       STEP_DONE_TOPIC: /simulation/step_done
       SIM_TIME_MODE: ${SIM_TIME_MODE:-}
-      SIM_RT_FACTOR: ${SIM_RT_FACTOR:-}
-      WARMUP_S: ${WARMUP_S:-}
       BACKEND: carla
       CARLA_HOST: carla-server
-      GATE_PARTICIPANTS: ${GATE_PARTICIPANTS:-}
-      GATE_TOPICS: ${GATE_TOPICS:-}
-      GATE_TIMEOUT: ${GATE_TIMEOUT:-}
-      GATE_ON_TIMEOUT: ${GATE_ON_TIMEOUT:-}
-      GATE_JOIN_TIMEOUT: ${GATE_JOIN_TIMEOUT:-}
       OUTPUT_DIRECTORY: /output
-      STOP_AFTER_SIM_S: ${STOP_AFTER_SIM_S:-}
     volumes:
+      - ../../${SIM_TIME_PARAMS:-carla-simulation/simulation_time_controller/params.yml}:/docker-ros/ws/install/simulation_time_controller/share/simulation_time_controller/config/params.yml
       - ../../${SIM_TIME_DIRECTORY:-carla-simulation/simulation_time_controller/output}:/output
     stop_grace_period: 20s  # writes clock_summary.json on stop

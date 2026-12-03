@@ -36,9 +36,7 @@ All variables below can be set through the Configuration GUI or manually in `.en
 | `USE_SIM_TIME` | Enables ROS simulated time across the stack. Must stay `true` in this setup. | `true` |
 | `ROS_TRACING` | Enables ROS 2 tracing for supported services. | `false`, `true` |
 | `SIM_TIME_MODE` | Opt-in time control by [simulation_time_controller](https://github.com/openads-project/simulation_time_controller/blob/main/simulation_time_controller/README.md). Empty: the simulators keep their own timing. `realtime`: fixed real-time factor, the system under test gets no extra time. `gated`: every step waits for the gate participants. `fast`: as fast as possible. | empty, `realtime`, `gated`, `fast` |
-| `SIM_RT_FACTOR` | Target real-time factor of `realtime`. `auto` takes the largest factor the simulation sustains during the warm-up (`WARMUP_S`, 60 sim seconds by default with `auto`; no warm-up otherwise). | `auto`, `0.25`, `0.5`, `0.75`, `1.0` |
-| `GATE_PARTICIPANTS` | `gated` only: ids that acknowledge every step on `/simulation/step_done`. `id@P`: acknowledges at most every P sim seconds. | `my_planner`, `my_planner,my_detector@0.1` |
-| `GATE_TOPICS` | `gated` only: output topics with a header; a step is done when a message stamped at or after it arrives. `topic@P`: publishes at most every P sim seconds (e.g. a LiDAR with `sensor_tick: 0.1`); steps only wait for it when it is P behind. | `/control/ackermann_trajectory_control/controls` |
+| `SIM_TIME_PARAMS` | Repository-relative params file of simulation_time_controller with the real-time factor (`auto` or 0.25 to 1.0), the gate members of `gated` (`gate_topics`, `gate_participants`, `name@P` for members that publish every P sim seconds), timeouts and the duration. Empty: `carla-simulation/simulation_time_controller/params.yml` (`sumo-simulation/...` for SUMO). Not part of `.env` by default. | empty, `scenarios/my-test/time_params.yml` |
 | `CARLA_BRIDGE_PASSIVE` | `true` lets simulation_time_controller tick CARLA alone; required together with `SIM_TIME_MODE` for the `carla` profile. Set by the Configuration GUI and `scenario-execution.py`. | `false`, `true` |
 
 ## Service Profiles

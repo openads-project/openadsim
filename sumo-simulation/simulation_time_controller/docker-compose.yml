@@ -35,10 +35,8 @@ services:
       PARAMS: /docker-ros/ws/install/simulation_time_controller/share/simulation_time_controller/config/params.yml
       # SIM_TIME_MODE: 
       SIM_TIME_MODE: "${SIM_TIME_MODE:-}"
-      # SIM_RT_FACTOR: 
-      SIM_RT_FACTOR: "${SIM_RT_FACTOR:-}"
-      # WARMUP_S: 
-      WARMUP_S: "${WARMUP_S:-}"
+      SIM_RT_FACTOR: ""
+      WARMUP_S: ""
       STEP_LENGTH: ""
       # BACKEND: 
       BACKEND: "traci"
@@ -47,20 +45,14 @@ services:
       # TRACI_HOST: 
       TRACI_HOST: "sumo-interface"
       TRACI_PORT: ""
-      # GATE_PARTICIPANTS: 
-      GATE_PARTICIPANTS: "${GATE_PARTICIPANTS:-}"
-      # GATE_TOPICS: 
-      GATE_TOPICS: "${GATE_TOPICS:-}"
-      # GATE_TIMEOUT: 
-      GATE_TIMEOUT: "${GATE_TIMEOUT:-}"
-      # GATE_ON_TIMEOUT: 
-      GATE_ON_TIMEOUT: "${GATE_ON_TIMEOUT:-}"
-      # GATE_JOIN_TIMEOUT: 
-      GATE_JOIN_TIMEOUT: "${GATE_JOIN_TIMEOUT:-}"
+      GATE_PARTICIPANTS: ""
+      GATE_TOPICS: ""
+      GATE_TIMEOUT: ""
+      GATE_ON_TIMEOUT: ""
+      GATE_JOIN_TIMEOUT: ""
       # OUTPUT_DIRECTORY: 
       OUTPUT_DIRECTORY: "/output"
-      # STOP_AFTER_SIM_S: 
-      STOP_AFTER_SIM_S: "${STOP_AFTER_SIM_S:-}"
+      STOP_AFTER_SIM_S: ""
     command:
       - /bin/bash
       - -ic
@@ -93,5 +85,6 @@ services:
     # volumes:
     #   - ./params.yml:/docker-ros/ws/install/simulation_time_controller/share/simulation_time_controller/config/params.yml
     volumes:
+      - ../../${SIM_TIME_PARAMS:-sumo-simulation/simulation_time_controller/params.yml}:/docker-ros/ws/install/simulation_time_controller/share/simulation_time_controller/config/params.yml
       - ../../${SIM_TIME_DIRECTORY:-sumo-simulation/simulation_time_controller/output}:/output
     stop_grace_period: 20s  # writes clock_summary.json on stop
