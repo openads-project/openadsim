@@ -37,4 +37,4 @@ services:
       STOP_AFTER_SIM_S: ${STOP_AFTER_SIM_S:-}
     volumes:
       - ../../${SIM_TIME_DIRECTORY:-sumo-simulation/simulation_time_controller/output}:/output
-    stop_grace_period: 20s  # writes clock_summary.json on SIGTERM
+    stop_grace_period: 20s  # writes clock_summary.json on stop
