@@ -1,0 +1,26 @@
+# simulation_time_controller with CARLA: only used with the carla-time-control profile.
+/**/*:
+  ros__parameters:
+    # realtime: auto (largest of 1.0, 0.75, 0.5, 0.25 that CARLA sustains during the warm-up) or a fixed factor
+    sim_rt_factor: auto
+    # sim seconds run as fast as possible before the main phase; < 0: 60 for sim_rt_factor auto, else 0
+    warmup_s: -1.0
+    # sim seconds per step; must match FIXED_DELTA_SECONDS of carla-ros-bridge
+    step_length: 0.05
+
+    # gated: comma-separated gate members, name@P for a member that publishes at most every P sim seconds
+    # e.g. gate_topics: /simulation/object_list,/planning/trajectory_optimization/trajectory
+    gate_topics: ""
+    # ids that acknowledge every step on /simulation/step_done
+    gate_participants: ""
+    gate_timeout: 10.0          # wall seconds a step waits for its gate members
+    gate_on_timeout: continue   # continue or abort (end the run)
+    gate_join_timeout: 300.0    # wall seconds to wait for every member to report once
+
+    # sim seconds of the main phase, then the timing is handed back; 0: run until stopped
+    stop_after_sim_s: 0.0
+
+    # realtime only: did the run keep the requested factor? ("validity" in clock_summary.json)
+    # e.g. at factor 1.0: valid if 99 % of the 1 s windows reach at least 0.98 x real time
+    valid_margin: 0.98    # share of the target factor a 1 s window has to reach
+    valid_fraction: 0.99  # share of valid windows a run needs

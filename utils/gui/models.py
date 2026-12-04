@@ -63,6 +63,11 @@ class PlanningProfile(str, Enum):
     CLASSIC = "planning"
 
 
+def time_control_profile(simulation: SimulationProfile) -> str:
+    """Opt-in profile of simulation_time_controller for a simulation: carla-time-control or sumo-time-control."""
+    return f"{simulation.value}-time-control"
+
+
 GLOBAL_SENSOR_FILE = "global-sensors.json"
 
 # WEATHER of carla-client (carla-simulation/carla_client/set_environment.py): the map's weather
@@ -417,6 +422,26 @@ class ScenarioConfig(BaseModel):
         return self.traffic != TRAFFIC_NONE or self.weather != WEATHER_MAP_DEFAULT
 
 
+class SimTimeMode(str, Enum):
+    """SIM_TIME_MODE of simulation_time_controller. DISABLED: no carla-time-control or sumo-time-control
+    profile, the simulators keep their own timing. Any other mode adds the profile of the simulation."""
+    DISABLED = ""
+    REALTIME = "realtime"
+    GATED = "gated"
+    FAST = "fast"
+
+
+class TimingConfig(BaseModel):
+    """Opt-in time control by simulation_time_controller: the carla-time-control or sumo-time-control
+    profile starts it, SIM_TIME_MODE selects the mode. The real-time factor, gate members and timeouts
+    are in its params.yml next to its Compose file."""
+
+    sim_time_mode: SimTimeMode = SimTimeMode.DISABLED
+
+    def normalize(self):
+        pass
+
+
 class AdditionalOptionsConfig(BaseModel):
     ENV_EXCLUDE: ClassVar[set[str]] = {
         "rmw",
@@ -426,6 +451,7 @@ class AdditionalOptionsConfig(BaseModel):
         "testing_profile",
         "perception_profile",
         "planning_profile",
+        "time_control",
     }
 
     use_sim_time: bool = True
@@ -437,6 +463,8 @@ class AdditionalOptionsConfig(BaseModel):
     testing_profile: TestingProfile = TestingProfile.MANUAL
     perception_profile: PerceptionProfile = PerceptionProfile.DISABLED
     planning_profile: PlanningProfile = PlanningProfile.CLASSIC
+    # carla-time-control / sumo-time-control: derived from TimingConfig in SimulationConfig.apply_defaults()
+    time_control: bool = False
 
     def normalize(self):
         self.use_sim_time = True
@@ -462,6 +490,8 @@ class AdditionalOptionsConfig(BaseModel):
                 ]
             )
         parts.extend([self.perception_profile.value, self.planning_profile.value])
+        if self.time_control:
+            parts.append(time_control_profile(self.simulation))
         return ",".join(parts)
 
     @env_export("COMPOSE_FILE")
@@ -477,6 +507,7 @@ class SimulationConfig(BaseModel):
     map: MapConfig = Field(default_factory=MapConfig)
     scenario: ScenarioConfig = Field(default_factory=ScenarioConfig)
     additional: AdditionalOptionsConfig = Field(default_factory=AdditionalOptionsConfig)
+    timing: TimingConfig = Field(default_factory=TimingConfig)
 
     ENV_LAYOUT: ClassVar[list[tuple[str, list[str]]]] = [
         (
@@ -498,14 +529,27 @@ class SimulationConfig(BaseModel):
         ),
         ("### Scenario Configuration", ["SCENARIO_FILE", "TRAFFIC", "WEATHER"]),
         ("### Additional Options", ["USE_SIM_TIME", "ROS_TRACING"]),
+        (
+            "### Time Control",
+            ["SIM_TIME_MODE", "CARLA_BRIDGE_PASSIVE"],
+        ),
     ]
     OPTIONAL_EMPTY_ENV_KEYS: ClassVar[set[str]] = {"COMPOSE_FILE"}
 
     def model_post_init(self, __context: Any):
         self.apply_defaults()
 
+    @env_export("CARLA_BRIDGE_PASSIVE")
+    def export_carla_bridge_passive(self) -> bool:
+        """With carla-time-control, simulation_time_controller ticks the world, so the bridge is passive."""
+        return (self.timing.sim_time_mode != SimTimeMode.DISABLED
+                and self.additional.simulation == SimulationProfile.CARLA)
+
     def apply_defaults(self):
         self.additional.normalize()
+        self.timing.normalize()
+        # The time control profile follows the mode: simulation_time_controller runs only when it has a mode.
+        self.additional.time_control = self.timing.sim_time_mode != SimTimeMode.DISABLED
         if self.additional.simulation == SimulationProfile.SUMO:
             self.vehicle.vehicle = Vehicle.KARL
             self.vehicle.global_sensors_enabled = False
@@ -818,12 +862,29 @@ class SimulationConfig(BaseModel):
             planning_profile=planning_profile,
         )
 
+        # The profile switches time control on; SIM_TIME_MODE only selects the mode (empty: realtime, as in
+        # the Compose file). Without the profile, a SIM_TIME_MODE has no effect.
+        sim_time_mode = SimTimeMode.DISABLED
+        if time_control_profile(simulation) in compose_profiles:
+            sim_time_mode = cls._parse_enum(SimTimeMode, env_vars.get("SIM_TIME_MODE", ""), SimTimeMode.DISABLED)
+            if sim_time_mode == SimTimeMode.DISABLED:
+                sim_time_mode = SimTimeMode.REALTIME
+        timing = TimingConfig(sim_time_mode=sim_time_mode)
+
         return cls(
             vehicle=vehicle_config,
             map=map_config,
             scenario=scenario,
             additional=additional,
+            timing=timing,
         )
+
+    @staticmethod
+    def _parse_enum(enum_cls, value: str, default):
+        try:
+            return enum_cls((value or "").strip().lower())
+        except ValueError:
+            return default
 
     @classmethod
     def from_env_file(cls, filepath: Path | str) -> Optional["SimulationConfig"]:
@@ -1243,4 +1304,33 @@ class SimulationConfig(BaseModel):
             ),
         )
 
-        return [profiles_section, vehicle_section, map_section, scenario_section, additional_section]
+        return [profiles_section, vehicle_section, map_section, scenario_section, additional_section,
+                self._timing_ui_section()]
+
+    def _timing_ui_section(self) -> UiSection:
+        return UiSection(
+            title="Time Control",
+            description=(
+                "Opt-in time control by simulation_time_controller: a mode adds the carla-time-control "
+                "(sumo-time-control) profile. The real-time factor, gate members and "
+                "timeouts are set in carla-simulation/simulation_time_controller/params.yml "
+                "(sumo-simulation/... for SUMO)."
+            ),
+            fields=(
+                UiField(
+                    path="timing.sim_time_mode",
+                    env_name="SIM_TIME_MODE",
+                    label="Time Mode",
+                    description=(
+                        "Off: no time control profile, the simulators keep their own timing. "
+                        "realtime: fixed real-time factor, "
+                        "the system under test gets no extra time (deployment test). gated: every step "
+                        "waits for the gate participants (slow components get the time they need, lossless recording). "
+                        "fast: as fast as possible."
+                    ),
+                    control="select",
+                    options=tuple(m.value for m in SimTimeMode),
+                    empty_option_label="Off",
+                ),
+            ),
+        )
