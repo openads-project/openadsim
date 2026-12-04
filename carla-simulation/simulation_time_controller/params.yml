@@ -1,4 +1,4 @@
-# simulation_time_controller with CARLA: only used when SIM_TIME_MODE is set in .env.
+# simulation_time_controller with CARLA: only used with the carla-time-control profile.
 /**/*:
   ros__parameters:
     # realtime: auto (largest of 1.0, 0.75, 0.5, 0.25 that CARLA sustains during the warm-up) or a fixed factor

@@ -35,9 +35,8 @@ All variables below can be set through the Configuration GUI or manually in `.en
 | `WEATHER` | CARLA weather, applied by `carla-client` as part of the `environment` profile. `MapDefault` (default) leaves the map's weather alone. `Cycle` runs a day/night cycle with passing storms. A fixed weather is `OpenADSAfternoon` or a [CARLA weather preset](https://carla.readthedocs.io/en/latest/python_api/#carlaweatherparameters). A scenario that sets its own weather (`EnvironmentAction`) overrides `WEATHER` when it starts; `Cycle` then pauses until the next map load. | `MapDefault`, `Cycle`, `OpenADSAfternoon`, `ClearNoon`, `WetCloudySunset` |
 | `USE_SIM_TIME` | Enables ROS simulated time across the stack. Must stay `true` in this setup. | `true` |
 | `ROS_TRACING` | Enables ROS 2 tracing for supported services. | `false`, `true` |
-| `SIM_TIME_MODE` | Opt-in time control by [simulation_time_controller](https://github.com/openads-project/simulation_time_controller/blob/main/simulation_time_controller/README.md). Empty: the simulators keep their own timing. `realtime`: fixed real-time factor, the system under test gets no extra time. `gated`: every step waits for the gate participants. `fast`: as fast as possible. | empty, `realtime`, `gated`, `fast` |
-| `SIM_TIME_PARAMS` | Repository-relative params file of simulation_time_controller with the real-time factor (`auto` or 0.25 to 1.0), the gate members of `gated` (`gate_topics`, `gate_participants`, `name@P` for members that publish every P sim seconds), timeouts and the duration. Empty: `carla-simulation/simulation_time_controller/params.yml` (`sumo-simulation/...` for SUMO). Not part of `.env` by default. | empty, `scenarios/my-test/time_params.yml` |
-| `CARLA_BRIDGE_PASSIVE` | `true` lets simulation_time_controller tick CARLA alone; required together with `SIM_TIME_MODE` for the `carla` profile. Set by the Configuration GUI and `scenario-execution.py`. | `false`, `true` |
+| `SIM_TIME_MODE` | Mode of the opt-in time control by [simulation_time_controller](https://github.com/openads-project/simulation_time_controller/blob/main/simulation_time_controller/README.md), which the `carla-time-control` or `sumo-time-control` profile starts; without one of them it has no effect. `realtime` (also when empty): fixed real-time factor, the system under test gets no extra time. `gated`: every step waits for the gate participants. `fast`: as fast as possible. | empty, `realtime`, `gated`, `fast` |
+| `CARLA_BRIDGE_PASSIVE` | `true` lets simulation_time_controller tick CARLA alone; required together with the `carla-time-control` profile. Set by the Configuration GUI and `scenario-execution.py`. | `false`, `true` |
 
 ## Service Profiles
 
@@ -54,6 +53,8 @@ All variables below can be set through the Configuration GUI or manually in `.en
 CARLA uses one profile from both the Environment and Testing groups. Their defaults are `environment` and `manual-testing`. SUMO uses neither group.
 
 Add `bag-recording` when ROS bag capture is required.
+
+Add `carla-time-control` (with `carla`) or `sumo-time-control` (with `sumo`) to let [simulation_time_controller](https://github.com/openads-project/simulation_time_controller) control the simulation time; `SIM_TIME_MODE` selects the mode. The real-time factor (`auto` or 0.25 to 1.0), the gate members of `gated` (`gate_topics`, `gate_participants`, `name@P` for members that publish every P sim seconds), the timeouts and the duration are set in `carla-simulation/simulation_time_controller/params.yml` (`sumo-simulation/simulation_time_controller/params.yml` for SUMO). With `carla-time-control`, also set `CARLA_BRIDGE_PASSIVE=true`. The Configuration GUI and `scenario-execution.py` set the profile and `CARLA_BRIDGE_PASSIVE` together.
 
 ## Service Overview
 
@@ -101,7 +102,7 @@ OpenADStack services, their roles, and interfaces are documented in the [OpenADS
 | `monitoring.rviz-carla` | `carla` | RViz visualization with the CARLA display configuration |
 | `monitoring.rviz-sumo` | `sumo` | RViz visualization with the SUMO display configuration |
 | `monitoring.bag-recorder` | `bag-recording` | Optionally records ROS bags after the route topic becomes available |
-| `carla.simulation-time-controller`, `sumo.simulation-time-controller` | `carla`, `sumo` | Tick master when `SIM_TIME_MODE` is set ([simulation_time_controller](https://github.com/openads-project/simulation_time_controller)); `clock_summary.json` goes to `SIM_TIME_DIRECTORY` |
+| `carla.simulation-time-controller`, `sumo.simulation-time-controller` | `carla-time-control`, `sumo-time-control` | Tick master in the mode `SIM_TIME_MODE` ([simulation_time_controller](https://github.com/openads-project/simulation_time_controller)); `clock_summary.json` goes to `SIM_TIME_DIRECTORY` |
 | `gui` | `gui` | Web-based Configuration GUI on port 8501 |
 
 </details>

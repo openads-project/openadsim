@@ -4,7 +4,9 @@
     headless_mode: false
     realtime_factor: 1.0
     sim_step: 0.01
-    enable_traci_server: true  # simulation_time_controller steps SUMO as TraCI client when SIM_TIME_MODE is set
+    # simulation_time_controller (sumo-time-control profile) steps SUMO as TraCI client.
+    # TODO: without that profile no client connects, and sumo_interface exits after its 40 s start timeout
+    enable_traci_server: true
     traci_server_port: 8813
     traci_server_num_clients: 1
     # Traffic behavior

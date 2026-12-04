@@ -439,8 +439,7 @@ def validate_config(config: SimulationConfig, repo_root: Optional[Path] = None) 
 
 
 def time_controller_params_file(config: SimulationConfig, repo_root: Path) -> Path:
-    """Default params.yml of simulation_time_controller for the selected simulation (SIM_TIME_PARAMS is not
-    part of the GUI configuration)."""
+    """params.yml of simulation_time_controller for the selected simulation, next to its Compose file."""
     folder = "sumo-simulation" if config.additional.simulation == SimulationProfile.SUMO else "carla-simulation"
     return repo_root / folder / "simulation_time_controller" / "params.yml"
 

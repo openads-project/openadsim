@@ -357,10 +357,16 @@ class ScenarioExecutor:
                 f'{scenario_label} COMPOSE_PROFILES="{environment["COMPOSE_PROFILES"]}" '
                 f"must include {', '.join(missing_profiles)}"
             )
-        if "sumo" in profiles:
+        if "sumo" in profiles or "sumo-time-control" in profiles:
             raise ScenarioExecutionError(
                 f'{scenario_label} COMPOSE_PROFILES="{environment["COMPOSE_PROFILES"]}" '
-                "must not include sumo together with carla"
+                "must not include sumo or sumo-time-control together with carla"
+            )
+        sim_time_mode = environment.get("SIM_TIME_MODE", "").strip()
+        if sim_time_mode and "carla-time-control" not in profiles:
+            raise ScenarioExecutionError(
+                f'{scenario_label} SIM_TIME_MODE="{sim_time_mode}" has no effect without '
+                f'carla-time-control in COMPOSE_PROFILES="{environment["COMPOSE_PROFILES"]}"'
             )
 
         environment_profiles = [
@@ -556,14 +562,10 @@ class ScenarioExecutor:
         if self.record_bag:
             environment["BAG_DIRECTORY"] = (data_directory / "bags").as_posix()
             (ROOT_DIR / environment["BAG_DIRECTORY"]).mkdir()
-        # with SIM_TIME_MODE set, simulation_time_controller ticks CARLA, so carla-ros-bridge has to be passive
-        environment["CARLA_BRIDGE_PASSIVE"] = "true" if environment.get("SIM_TIME_MODE", "").strip() else "false"
+        # with carla-time-control, simulation_time_controller ticks CARLA, so carla-ros-bridge has to be passive
+        time_control = "carla-time-control" in environment["COMPOSE_PROFILES"].split(",")
+        environment["CARLA_BRIDGE_PASSIVE"] = "true" if time_control else "false"
         environment["SIM_TIME_DIRECTORY"] = data_directory.as_posix()
-        if environment.get("SIM_TIME_PARAMS", "").strip():
-            # Compose mounts it repository-relative; a missing file would be mounted as a directory
-            params_file = resolve_path(environment["SIM_TIME_PARAMS"].strip())
-            require_file(params_file, "SIM_TIME_PARAMS")
-            environment["SIM_TIME_PARAMS"] = repo_relative(params_file)
         if self.args.op_conversion:
             (ROOT_DIR / environment["OP_DIRECTORY"]).mkdir(parents=True, exist_ok=True)
 
@@ -897,7 +899,8 @@ Configuration:
   COMPOSE_PROFILES is required in the top-level JSON env and may be overridden
   by scenario rules. Each effective value must include carla,
   automated-testing, and exactly one of no-environment or environment. It
-  must not include sumo or manual-testing. Environment precedence is:
+  must not include sumo, sumo-time-control or manual-testing. Environment
+  precedence is:
   scenario rules > config env > host environment.
 
   MAP selects a prebuilt CARLA map. CUSTOM_OPENDRIVE selects an .xodr file.
@@ -911,12 +914,12 @@ Configuration:
   BAG_DIRECTORY, OP_DIRECTORY, CARLA_BRIDGE_PASSIVE, and SIM_TIME_DIRECTORY
   are script-managed and forbidden in JSON.
 
-  Time control: set SIM_TIME_MODE (realtime, gated, fast) in the JSON env and
-  optionally SIM_TIME_PARAMS, a repository-relative params file of
-  simulation_time_controller (default:
-  carla-simulation/simulation_time_controller/params.yml) with the real-time
-  factor, gate members and timeouts. CARLA_BRIDGE_PASSIVE follows from
-  SIM_TIME_MODE, and clock_summary.json is written to the run directory.
+  Time control: add the carla-time-control profile to COMPOSE_PROFILES and
+  optionally set SIM_TIME_MODE (realtime, gated, fast; empty: realtime). The
+  real-time factor, gate members and timeouts are in
+  carla-simulation/simulation_time_controller/params.yml. SIM_TIME_MODE
+  without the profile is an error. CARLA_BRIDGE_PASSIVE follows from the
+  profile, and clock_summary.json is written to the run directory.
   SCENARIO_FILTER and the delay (-t) are runtime arguments, not environment
   variables.
 

@@ -1,5 +1,4 @@
-# simulation_time_controller with SUMO: only used when SIM_TIME_MODE is set in .env.
-# Another file can be selected with SIM_TIME_PARAMS (repository-relative path).
+# simulation_time_controller with SUMO: only used with the sumo-time-control profile.
 # Parameters: https://github.com/openads-project/simulation_time_controller/blob/main/simulation_time_controller/README.md
 /**/*:
   ros__parameters:

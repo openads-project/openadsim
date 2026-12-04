@@ -6,13 +6,11 @@ include:
 
 services:
 
-  # opt-in: with SIM_TIME_MODE empty it idles and SUMO keeps its own timing; steps SUMO as a
+  # opt-in: profile sumo-time-control (together with sumo). It steps SUMO as a
   # TraCI client of sumo_interface (TraCI server enabled in ../sumo_interface/params.yml).
-  # Everything else is in ./params.yml, or in the repository-relative file SIM_TIME_PARAMS.
   simulation-time-controller:
     profiles:
-      - sumo
-      - simulation-time-controller  # excluded from the Helm bundle
+      - sumo-time-control
     depends_on:
       - sumo-interface
     extends:
@@ -24,11 +22,11 @@ services:
       TICK_TOPIC: /simulation/tick
       STATUS_TOPIC: /simulation/clock_status
       STEP_DONE_TOPIC: /simulation/step_done
-      SIM_TIME_MODE: ${SIM_TIME_MODE:-}
+      SIM_TIME_MODE: ${SIM_TIME_MODE:-realtime}
       BACKEND: traci
       TRACI_HOST: sumo-interface
       OUTPUT_DIRECTORY: /output
     volumes:
-      - ../../${SIM_TIME_PARAMS:-sumo-simulation/simulation_time_controller/params.yml}:/docker-ros/ws/install/simulation_time_controller/share/simulation_time_controller/config/params.yml
+      - ./params.yml:/docker-ros/ws/install/simulation_time_controller/share/simulation_time_controller/config/params.yml
       - ../../${SIM_TIME_DIRECTORY:-sumo-simulation/simulation_time_controller/output}:/output
     stop_grace_period: 20s  # writes clock_summary.json on stop
