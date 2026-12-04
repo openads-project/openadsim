@@ -21,3 +21,6 @@
     diagnostic_updater:
       period: 0.1
       use_fqn: true
+
+    # plan route parameters
+    continuous_planning_replanning_proportion: 0.6
