@@ -83,5 +83,5 @@ services:
           step_done_topic:=$${STEP_DONE_TOPIC}
     volumes:
       - ./params.yml:/docker-ros/ws/install/simulation_time_controller/share/simulation_time_controller/config/params.yml
-      - ../../${SIM_TIME_DIRECTORY:-sumo-simulation/simulation_time_controller/output}:/output
+      - ../../${DATA_DIRECTORY:-sumo-simulation/simulation_time_controller/output}:/output
     stop_grace_period: 20s  # writes clock_summary.json on stop

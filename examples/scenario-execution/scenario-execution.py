@@ -35,7 +35,6 @@ SCRIPT_MANAGED_ENV_NAMES = {
     "OP_DIRECTORY",
     "SCENARIO_FILE",
     "SCENARIO_NAME",
-    "SIM_TIME_DIRECTORY",
 }
 DERIVED_ENV_NAMES = SCRIPT_MANAGED_ENV_NAMES | {
     "CUSTOM_LANELET",
@@ -565,7 +564,6 @@ class ScenarioExecutor:
         # with carla-time-control, simulation_time_controller ticks CARLA, so carla-ros-bridge has to be passive
         time_control = "carla-time-control" in environment["COMPOSE_PROFILES"].split(",")
         environment["CARLA_BRIDGE_PASSIVE"] = "true" if time_control else "false"
-        environment["SIM_TIME_DIRECTORY"] = data_directory.as_posix()
         if self.args.op_conversion:
             (ROOT_DIR / environment["OP_DIRECTORY"]).mkdir(parents=True, exist_ok=True)
 
@@ -911,15 +909,16 @@ Configuration:
   CARLA maps.
 
   SCENARIO_FILE, SCENARIO_NAME, LANELET_RELOAD, DATA_DIRECTORY,
-  BAG_DIRECTORY, OP_DIRECTORY, CARLA_BRIDGE_PASSIVE, and SIM_TIME_DIRECTORY
-  are script-managed and forbidden in JSON.
+  BAG_DIRECTORY, OP_DIRECTORY, and CARLA_BRIDGE_PASSIVE are script-managed
+  and forbidden in JSON.
 
   Time control: add the carla-time-control profile to COMPOSE_PROFILES and
   optionally set SIM_TIME_MODE (realtime, gated, fast; empty: realtime). The
   real-time factor, gate members and timeouts are in
   carla-simulation/simulation_time_controller/params.yml. SIM_TIME_MODE
   without the profile is an error. CARLA_BRIDGE_PASSIVE follows from the
-  profile, and clock_summary.json is written to the run directory.
+  profile, and clock_summary.json is written to the run directory
+  (DATA_DIRECTORY).
   SCENARIO_FILTER and the delay (-t) are runtime arguments, not environment
   variables.
 

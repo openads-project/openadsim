@@ -102,7 +102,7 @@ OpenADStack services, their roles, and interfaces are documented in the [OpenADS
 | `monitoring.rviz-carla` | `carla` | RViz visualization with the CARLA display configuration |
 | `monitoring.rviz-sumo` | `sumo` | RViz visualization with the SUMO display configuration |
 | `monitoring.bag-recorder` | `bag-recording` | Optionally records ROS bags after the route topic becomes available |
-| `carla.simulation-time-controller`, `sumo.simulation-time-controller` | `carla-time-control`, `sumo-time-control` | Tick master in the mode `SIM_TIME_MODE` ([simulation_time_controller](https://github.com/openads-project/simulation_time_controller)); `clock_summary.json` goes to `SIM_TIME_DIRECTORY` |
+| `carla.simulation-time-controller`, `sumo.simulation-time-controller` | `carla-time-control`, `sumo-time-control` | Tick master in the mode `SIM_TIME_MODE` ([simulation_time_controller](https://github.com/openads-project/simulation_time_controller)); `clock_summary.json` goes to `output/` next to its Compose file, or to the run directory under `scenario-execution.py` |
 | `gui` | `gui` | Web-based Configuration GUI on port 8501 |
 
 </details>
