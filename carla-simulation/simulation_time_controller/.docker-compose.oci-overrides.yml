@@ -23,13 +23,11 @@ services:
     environment:
       NAMESPACE: /carla
       TICK_TOPIC: /simulation/tick
-      STATUS_TOPIC: /simulation/clock_status
+      STATUS_TOPIC: /simulation/status
       STEP_DONE_TOPIC: /simulation/step_done
       SIM_TIME_MODE: ${SIM_TIME_MODE:-realtime}
-      BACKEND: carla
       CARLA_HOST: carla-server
       OUTPUT_DIRECTORY: /output
     volumes:
       - ./params.yml:/docker-ros/ws/install/simulation_time_controller/share/simulation_time_controller/config/params.yml
       - ../../${DATA_DIRECTORY:-carla-simulation/simulation_time_controller/output}:/output
-    stop_grace_period: 20s  # writes clock_summary.json on stop

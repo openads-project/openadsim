@@ -28,7 +28,7 @@ services:
       # TICK_TOPIC: ~/tick
       TICK_TOPIC: /simulation/tick
       # STATUS_TOPIC: ~/status
-      STATUS_TOPIC: /simulation/clock_status
+      STATUS_TOPIC: /simulation/status
       # --- other -----
       # STEP_DONE_TOPIC: ~/step_done
       STEP_DONE_TOPIC: /simulation/step_done
@@ -40,8 +40,7 @@ services:
       SIM_RT_FACTOR: ""
       WARMUP_S: ""
       STEP_LENGTH: ""
-      # BACKEND: 
-      BACKEND: "carla"
+      BACKEND: ""
       # CARLA_HOST: 
       CARLA_HOST: "carla-server"
       CARLA_PORT: ""
@@ -87,4 +86,3 @@ services:
     volumes:
       - ./params.yml:/docker-ros/ws/install/simulation_time_controller/share/simulation_time_controller/config/params.yml
       - ../../${DATA_DIRECTORY:-carla-simulation/simulation_time_controller/output}:/output
-    stop_grace_period: 20s  # writes clock_summary.json on stop
