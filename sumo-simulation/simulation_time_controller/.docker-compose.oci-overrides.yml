@@ -24,7 +24,7 @@ services:
       STEP_DONE_TOPIC: /simulation/step_done
       SIM_TIME_MODE: ${SIM_TIME_MODE:-realtime}
       BACKEND: traci
-      TRACI_HOST: sumo-interface
+      SIMULATION_HOST: sumo-interface
       OUTPUT_DIRECTORY: /output
     volumes:
       - ./params.yml:/docker-ros/ws/install/simulation_time_controller/share/simulation_time_controller/config/params.yml

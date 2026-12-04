@@ -41,11 +41,9 @@ services:
       WARMUP_S: ""
       STEP_LENGTH: ""
       BACKEND: ""
-      # CARLA_HOST: 
-      CARLA_HOST: "carla-server"
-      CARLA_PORT: ""
-      TRACI_HOST: ""
-      TRACI_PORT: ""
+      # SIMULATION_HOST: 
+      SIMULATION_HOST: "carla-server"
+      SIMULATION_PORT: ""
       GATE_PARTICIPANTS: ""
       GATE_TOPICS: ""
       GATE_TIMEOUT: ""
@@ -69,10 +67,8 @@ services:
           $${WARMUP_S:+warmup_s:=$${WARMUP_S}} \
           $${STEP_LENGTH:+step_length:=$${STEP_LENGTH}} \
           $${BACKEND:+backend:=$${BACKEND}} \
-          $${CARLA_HOST:+carla_host:=$${CARLA_HOST}} \
-          $${CARLA_PORT:+carla_port:=$${CARLA_PORT}} \
-          $${TRACI_HOST:+traci_host:=$${TRACI_HOST}} \
-          $${TRACI_PORT:+traci_port:=$${TRACI_PORT}} \
+          $${SIMULATION_HOST:+simulation_host:=$${SIMULATION_HOST}} \
+          $${SIMULATION_PORT:+simulation_port:=$${SIMULATION_PORT}} \
           $${GATE_PARTICIPANTS:+gate_participants:=$${GATE_PARTICIPANTS}} \
           $${GATE_TOPICS:+gate_topics:=$${GATE_TOPICS}} \
           $${GATE_TIMEOUT:+gate_timeout:=$${GATE_TIMEOUT}} \
@@ -83,6 +79,8 @@ services:
           tick_topic:=$${TICK_TOPIC} \
           status_topic:=$${STATUS_TOPIC} \
           step_done_topic:=$${STEP_DONE_TOPIC}
+    # volumes:
+    #   - ./params.yml:/docker-ros/ws/install/simulation_time_controller/share/simulation_time_controller/config/params.yml
     volumes:
       - ./params.yml:/docker-ros/ws/install/simulation_time_controller/share/simulation_time_controller/config/params.yml
       - ../../${DATA_DIRECTORY:-carla-simulation/simulation_time_controller/output}:/output
