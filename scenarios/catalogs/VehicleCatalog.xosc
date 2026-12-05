@@ -33,5 +33,54 @@
         </Properties>
     </Vehicle>
 
+    <Vehicle name="vehicle.tesla.model3" vehicleCategory="car">
+      <ParameterDeclarations>
+        <ParameterDeclaration name="carcolor" parameterType="string" value="0,0,0" />
+      </ParameterDeclarations>
+      <Performance maxSpeed="69.444" maxAcceleration="200" maxDeceleration="10.0"/>
+      <BoundingBox>
+        <Center x="1.5" y="0.0" z="0.9"/>
+        <Dimensions width="2.1" length="4.5" height="1.8"/>
+      </BoundingBox>
+      <Axles>
+        <FrontAxle maxSteering="0.5" wheelDiameter="0.6" trackWidth="1.8" positionX="3.1" positionZ="0.3"/>
+        <RearAxle maxSteering="0.0" wheelDiameter="0.6" trackWidth="1.8" positionX="0.0" positionZ="0.3"/>
+      </Axles>
+      <Properties>
+        <Property name="color" value="$carcolor"/>
+        <Property name="type" value="simulation"/>
+      </Properties>
+    </Vehicle>
+
+    <Vehicle name="vehicle.diamondback.century" vehicleCategory="bicycle">
+      <BoundingBox>
+        <Center x="0.0" y="0.0" z="0.9"/>
+        <Dimensions length="2.0" width="0.8" height="0.8"/>
+      </BoundingBox>
+      <Performance maxAcceleration="1.13" maxDeceleration="0.9" maxSpeed="6.0"/>
+      <Axles>
+        <FrontAxle maxSteering="0.5" positionX="0.4" positionZ="0.3" trackWidth="0.8" wheelDiameter="0.7"/>
+        <RearAxle maxSteering="0.5" positionX="0.4" positionZ="0.3" trackWidth="0.8" wheelDiameter="0.7"/>
+      </Axles>
+      <Properties>
+        <Property name="type" value="simulation"/>
+      </Properties>
+    </Vehicle>
+
+    <Vehicle name="vehicle.carlamotors.firetruck" vehicleCategory="truck">
+      <BoundingBox>
+        <Center x="1.5" y="0.0" z="1.8"/>
+        <Dimensions length="8.0" width="2.5" height="3.6"/>
+      </BoundingBox>
+      <Performance maxAcceleration="2.0" maxDeceleration="8.0" maxSpeed="35.0"/>
+      <Axles>
+        <FrontAxle maxSteering="0.5" positionX="4.8" positionZ="0.45" trackWidth="2.1" wheelDiameter="0.9"/>
+        <RearAxle maxSteering="0.0" positionX="0.0" positionZ="0.45" trackWidth="2.1" wheelDiameter="0.9"/>
+      </Axles>
+      <Properties>
+        <Property name="type" value="simulation"/>
+      </Properties>
+    </Vehicle>
+
   </Catalog>
 </OpenSCENARIO>
