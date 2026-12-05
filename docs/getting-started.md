@@ -140,7 +140,7 @@ COMPOSE_PROFILES=carla,no-environment,manual-testing,no-perception,planning
 docker compose up -d
 ```
 
-3. Select and start the scenario through the RViz scenario control panel. Scenarios that are available for the selected map and stored in the workspace are prefiltered automatically. Details about scenario requirements and more configuration options are described in the [Scenario Execution Example](example-scenario-execution.md).
+3. Select and start the scenario through the RViz scenario control panel, for example [Campus clockwise](../scenarios/agentic/README.md). Scenarios that are available for the selected map and stored in the workspace are prefiltered automatically. Details about scenario requirements and more configuration options are described in the [Scenario Execution Example](example-scenario-execution.md).
 
 ![OpenADSim Scenario Selection](assets/scenario-selection.png)
 
