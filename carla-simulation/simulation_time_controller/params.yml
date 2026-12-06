@@ -5,11 +5,11 @@
     sim_rt_factor: auto
     # sim seconds run as fast as possible before the main phase; < 0: 60 for sim_rt_factor auto, else 0
     warmup_s: -1.0
-    # sim seconds per step; must match FIXED_DELTA_SECONDS of carla-ros-bridge
+    # sim seconds per step; the controller sets it as CARLA's fixed delta. sensor_tick of the sensors and gate
+    # periods (@P) have to be multiples of it.
     step_length: 0.05
 
-    # gated: comma-separated gate members, name@P for a member that publishes at most every P sim seconds
-    # e.g. gate_topics: /simulation/object_list,/planning/trajectory_optimization/trajectory
+    # gated: comma-separated gate members, name@P for a member that publishes at most every P sim seconds.
     gate_topics: ""
     # ids that acknowledge every step on /simulation/step_done
     gate_participants: ""

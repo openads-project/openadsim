@@ -34,22 +34,13 @@ services:
       PARAMS: /docker-ros/ws/install/simulation_time_controller/share/simulation_time_controller/config/params.yml
       # SIM_TIME_MODE: 
       SIM_TIME_MODE: "${SIM_TIME_MODE:-realtime}"
-      SIM_RT_FACTOR: ""
-      WARMUP_S: ""
-      STEP_LENGTH: ""
       # BACKEND: 
       BACKEND: "traci"
       # SIMULATION_HOST: 
       SIMULATION_HOST: "sumo-interface"
       SIMULATION_PORT: ""
-      GATE_PARTICIPANTS: ""
-      GATE_TOPICS: ""
-      GATE_TIMEOUT: ""
-      GATE_ON_TIMEOUT: ""
-      GATE_JOIN_TIMEOUT: ""
       # OUTPUT_DIRECTORY: 
       OUTPUT_DIRECTORY: "/output"
-      STOP_AFTER_SIM_S: ""
     command:
       - /bin/bash
       - -ic
@@ -61,19 +52,10 @@ services:
           use_sim_time:=$${USE_SIM_TIME} \
           params:=$${PARAMS} \
           $${SIM_TIME_MODE:+sim_time_mode:=$${SIM_TIME_MODE}} \
-          $${SIM_RT_FACTOR:+sim_rt_factor:=$${SIM_RT_FACTOR}} \
-          $${WARMUP_S:+warmup_s:=$${WARMUP_S}} \
-          $${STEP_LENGTH:+step_length:=$${STEP_LENGTH}} \
           $${BACKEND:+backend:=$${BACKEND}} \
           $${SIMULATION_HOST:+simulation_host:=$${SIMULATION_HOST}} \
           $${SIMULATION_PORT:+simulation_port:=$${SIMULATION_PORT}} \
-          $${GATE_PARTICIPANTS:+gate_participants:=$${GATE_PARTICIPANTS}} \
-          $${GATE_TOPICS:+gate_topics:=$${GATE_TOPICS}} \
-          $${GATE_TIMEOUT:+gate_timeout:=$${GATE_TIMEOUT}} \
-          $${GATE_ON_TIMEOUT:+gate_on_timeout:=$${GATE_ON_TIMEOUT}} \
-          $${GATE_JOIN_TIMEOUT:+gate_join_timeout:=$${GATE_JOIN_TIMEOUT}} \
           $${OUTPUT_DIRECTORY:+output_directory:=$${OUTPUT_DIRECTORY}} \
-          $${STOP_AFTER_SIM_S:+stop_after_sim_s:=$${STOP_AFTER_SIM_S}} \
           tick_topic:=$${TICK_TOPIC} \
           status_topic:=$${STATUS_TOPIC} \
           step_done_topic:=$${STEP_DONE_TOPIC}
