@@ -15,6 +15,7 @@ services:
     extends:
       file: ../../openadstack/openadstack/utils/compose/docker-compose.template.yml
       service: ros2-x11-service
+    image: ghcr.io/openads-project/carla-scenario-runner/ros:latest_fix-simple-vehicle-control-gravity_ci  # branch fix/simple-vehicle-control-gravity: simple_vehicle_control keeps the vertical velocity
     environment:
       MAP: ${MAP:-}
       CUSTOM_OPENDRIVE: ${CUSTOM_OPENDRIVE:-}
@@ -63,9 +64,12 @@ services:
       - |
         set -e
         python3 /scenario_checker.py validate-runtime "/$${SCENARIO_FILE}"
+        # ScenarioRunner ticks the world (20 Hz, real-time factor at most 1), so it controls the actors in every
+        # step; the ROS bridge is passive in this profile.
         exec python3 -u "$${SCENARIO_RUNNER_PATH}/scenario_runner.py" \
           --host "$${CARLA_HOST}" \
           --openscenario /$${SCENARIO_FILE} \
           --output \
+          --sync --frameRate 20 \
           --rtFactor 1.0 \
           --waitForEgo

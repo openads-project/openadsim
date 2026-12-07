@@ -80,6 +80,8 @@ Manual mode lets you select, start, and repeat scenarios through RViz. OpenADSta
 
 The `automated-testing` profile starts `SCENARIO_FILE` immediately and reports the scenario-runner result to the console. The selected map must match `RoadNetwork/LogicFile` in the scenario.
 
+In this profile, the scenario runner ticks the world in synchronous mode (20 Hz, real-time factor at most 1), so it controls the scenario actors in every simulation step even when one step takes it longer than 50 ms. The ROS bridge then only follows the ticks. It detects the profile from `COMPOSE_PROFILES`, so select the profiles there and not with `docker compose --profile`.
+
 1. Configure and start OpenADSim from the repository root:
 
    ```bash
