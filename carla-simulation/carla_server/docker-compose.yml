@@ -22,7 +22,8 @@ services:
       interval: 2s
       timeout: 1s
       retries: 3
-    image: ghcr.io/openads-project/carla-simulator:server-slim_v1.0.0-1.0.0
+    # image: ghcr.io/openads-project/carla-simulator:server-slim_v1.0.0-1.0.0
+    image: ghcr.io/openads-project/carla-simulator/server:v1.0.0-1.0.1
     environment:
       CARLA_PORT: 2000
       # The native ROS 2 interface runs on Zenoh and needs a Zenoh router (rmw_zenohd).

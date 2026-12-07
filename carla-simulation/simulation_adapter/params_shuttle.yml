@@ -19,9 +19,23 @@
         - aldenhoven
         - campus
         - Town10HD_Opt
+        - Town01_Opt
+        - Town02_Opt
+        - Town03_Opt
+        - Town04_Opt
+        - Town05_Opt
+        - Town06_Opt
+        - Town07_Opt
         - OpenDriveMap
       lanelet_files:
         - /data/maps/aldenhoven.osm
         - /data/maps/aachen_campus.osm
         - /data/maps/Town10.osm
+        - /data/maps-carla/Town01.osm  # carla-simulation/lanelet2_maps
+        - /data/maps-carla/Town02.osm
+        - /data/maps-carla/Town03.osm
+        - /data/maps-carla/Town04.osm
+        - /data/maps-carla/Town05.osm
+        - /data/maps-carla/Town06.osm
+        - /data/maps-carla/Town07.osm
         - /lanelet/lanelet.osm

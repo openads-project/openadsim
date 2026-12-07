@@ -32,3 +32,4 @@ services:
         target: /data/maps
         read_only: true
       - ${CUSTOM_LANELET:+../../../}${CUSTOM_LANELET:-/dev/null:/dev/null}${CUSTOM_LANELET:+:/lanelet/lanelet.osm}
+      - ../../../carla-simulation/lanelet2_maps:/data/maps-carla:ro  # CARLA Town01-Town07
