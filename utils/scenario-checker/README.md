@@ -58,7 +58,9 @@ python3 utils/scenario-checker/scenario_checker.py import scenario.xosc \
 ```
 
 An uploaded OpenDRIVE file overrides `RoadNetwork/LogicFile`. Without an
-OpenDRIVE upload, `LogicFile` must reference a supported prebuilt CARLA map.
+OpenDRIVE upload, `LogicFile` must reference a prebuilt map by its exact name:
+`aldenhoven`, `campus`, `Town10HD_Opt` or `Town01_Opt` to `Town07_Opt`. The
+latter need the full CARLA server image, not `server-slim`.
 Custom maps always require explicit OpenDRIVE and Lanelet2 uploads during
 import; files merely adjacent to the source upload are not selected implicitly.
 
@@ -69,8 +71,12 @@ files together in its import directory. Prebuilt CARLA maps need only the
 During `import`, the output scenario copy is normalized from OpenSCENARIO 1.x
 to the ScenarioRunner-supported 1.1 format. The following changes apply only to
 that copy, not to the source file or any validation command.
-Normalization removes 1.2 `VariableDeclarations` and converts the changed Event
-priority and Cartesian-distance values. Actor-level `ObjectController` elements
+Normalization removes 1.2 `VariableDeclarations`, converts the changed Event
+priority and Cartesian-distance values and removes the 1.0 attribute
+`alongRoute="false"` of `DistanceCondition`s, which the 1.1 schema of
+ScenarioRunner rejects. It replaces parameter references in `Condition` `delay`
+attributes with the declared values, because ScenarioRunner reads delays as
+plain numbers. Actor-level `ObjectController` elements
 and all existing ego `ControllerAction` elements are replaced by exactly one ROS
 controller action; unused catalog locations are cleared. Other external
 `CatalogReference` elements are rejected because catalog files are not part of
@@ -80,3 +86,10 @@ the self-contained three-file bundle. Unsupported major versions are rejected.
 `RosRouteController` (`ros_vehicle_control_route_action.py`) in `Storyboard/Init`.
 Controller actions shared with other actors must be split before import.
 Validation only checks this setup; it does not modify controllers.
+
+ScenarioRunner ignores the global `Storyboard/StopTrigger` apart from its
+`criteria_*` conditions and ends a scenario only when every Act of every Story
+has ended. `import` therefore adds two stop conditions to every Act: the end
+time of the global `StopTrigger` (its earliest `SimulationTimeCondition`, or
+`--timeout`, default 60 s, if it has none) and the completion of the event with
+the ego route or trajectory (`EgoRouteDone`).

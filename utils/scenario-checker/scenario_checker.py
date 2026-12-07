@@ -18,9 +18,18 @@ from pathlib import Path
 from typing import Optional
 
 
+# Town01_Opt to Town07_Opt need the full CARLA server image (not server-slim) and the Lanelet2 maps in
+# carla-simulation/lanelet2_maps.
 PREBUILT_MAPS = {
     "aldenhoven": "aldenhoven",
     "campus": "campus",
+    "town01_opt": "Town01_Opt",
+    "town02_opt": "Town02_Opt",
+    "town03_opt": "Town03_Opt",
+    "town04_opt": "Town04_Opt",
+    "town05_opt": "Town05_Opt",
+    "town06_opt": "Town06_Opt",
+    "town07_opt": "Town07_Opt",
     "town10hd_opt": "Town10HD_Opt",
 }
 CRITERIA = (
@@ -201,7 +210,43 @@ def _version_conversion_issues(root: ET.Element) -> list[str]:
         for condition in _iter(root, "RelativeDistanceCondition")
     ):
         issues.append("Convert cartesianDistance to euclidianDistance")
+    along_route = len(_along_route_false(root))
+    if along_route:
+        issues.append(f"Remove {along_route} OpenSCENARIO 1.0 alongRoute=\"false\" attribute(s)")
     return issues
+
+
+def _along_route_false(root: ET.Element) -> list[ET.Element]:
+    """DistanceConditions with the 1.0 default alongRoute="false", which the 1.1 schema rejects."""
+    return [
+        condition
+        for condition in _iter(root, "DistanceCondition")
+        if (condition.get("alongRoute") or "").strip().lower() in ("false", "0")
+    ]
+
+
+def _global_parameters(root: ET.Element) -> dict[str, str]:
+    return {
+        parameter.get("name", ""): parameter.get("value", "")
+        for parameter in _children(_child(root, "ParameterDeclarations"), "ParameterDeclaration")
+    }
+
+
+def _delay_parameter_refs(root: ET.Element) -> list[ET.Element]:
+    """Conditions whose delay is a parameter reference; ScenarioRunner reads delays as plain numbers."""
+    return [
+        condition
+        for condition in _iter(root, "Condition")
+        if (condition.get("delay") or "").strip().startswith("$")
+    ]
+
+
+def _resolve_delay_parameters(root: ET.Element) -> int:
+    parameters = _global_parameters(root)
+    conditions = _delay_parameter_refs(root)
+    for condition in conditions:
+        condition.set("delay", parameters[condition.get("delay", "").strip()[1:]])
+    return len(conditions)
 
 
 def _convert_to_osc_1_1(root: ET.Element) -> list[str]:
@@ -244,6 +289,12 @@ def _convert_to_osc_1_1(root: ET.Element) -> list[str]:
         actions.append(
             f"Converted {distances_converted} cartesianDistance value(s) to euclidianDistance"
         )
+
+    along_route = _along_route_false(root)
+    for condition in along_route:
+        del condition.attrib["alongRoute"]
+    if along_route:
+        actions.append(f"Removed {len(along_route)} OpenSCENARIO 1.0 alongRoute=\"false\" attribute(s)")
     return actions
 
 
@@ -453,6 +504,9 @@ def _catalog_references_outside_object_controllers(
     ]
 
 
+EGO_MOTION_ACTIONS = ("AssignRouteAction", "FollowTrajectoryAction")
+
+
 def _ego_route_event(root: ET.Element, ego_name: str) -> str:
     for maneuver_group in _iter(root, "ManeuverGroup"):
         actors = _child(maneuver_group, "Actors")
@@ -461,7 +515,7 @@ def _ego_route_event(root: ET.Element, ego_name: str) -> str:
         ):
             continue
         for event in _iter(maneuver_group, "Event"):
-            if any(True for _ in _iter(event, "AssignRouteAction")):
+            if any(True for tag in EGO_MOTION_ACTIONS for _ in _iter(event, tag)):
                 return event.get("name", "")
     return ""
 
@@ -621,6 +675,29 @@ def validate_scenario(
             if missing_rts:
                 report.planned_changes.append(
                     f"Add rts-mode=rts to {missing_rts} non-ego trajectory/trajectories"
+                )
+
+        delay_refs = _delay_parameter_refs(root)
+        if delay_refs:
+            parameters = _global_parameters(root)
+            unresolved = sorted(
+                {
+                    condition.get("delay", "").strip()
+                    for condition in delay_refs
+                    if condition.get("delay", "").strip()[1:] not in parameters
+                }
+            )
+            if unresolved:
+                report.errors.append(
+                    "Condition delay references no declared global parameter: "
+                    + ", ".join(unresolved)
+                )
+            message = f"Resolve parameter references in {len(delay_refs)} Condition delay attribute(s)"
+            if allow_repair:
+                report.planned_changes.append(message)
+            else:
+                report.errors.append(
+                    f"{message}; ScenarioRunner reads delays as plain numbers, import the scenario"
                 )
 
         object_controller_count = len(_object_controllers(root))
@@ -1019,33 +1096,43 @@ def _ensure_act_stop_trigger(
     timeout: Optional[float],
     stop_on_ego_route_complete: bool,
 ) -> list[str]:
+    # ScenarioRunner ignores the global Storyboard StopTrigger (except criteria_* conditions) and
+    # ends a scenario only when every Act of every Story has ended, so each Act needs a stop trigger.
     actions = []
-    stories = _children(_child(root, "Storyboard"), "Story")
-    acts = _children(stories[-1], "Act") if stories else []
+    acts = [
+        act
+        for story in _children(_child(root, "Storyboard"), "Story")
+        for act in _children(story, "Act")
+    ]
     if not acts:
         return actions
-    act = acts[-1]
-    stop_trigger = _child(act, "StopTrigger")
-    if stop_trigger is None:
-        stop_trigger = _subelement(act, "StopTrigger")
+    end_time = _global_end_time(root)
+    act_timeout = end_time if end_time is not None and timeout is not None else timeout
+    event_name = _ego_route_event(root, "ego_vehicle") if stop_on_ego_route_complete else None
 
-    if timeout is not None and not any(True for _ in _iter(stop_trigger, "SimulationTimeCondition")):
-        group = _condition_group(stop_trigger)
-        condition = _subelement(
-            group,
-            "Condition",
-            {"name": "OpenADSimTimeout", "delay": "0", "conditionEdge": "rising"},
-        )
-        by_value = _subelement(condition, "ByValueCondition")
-        _subelement(
-            by_value,
-            "SimulationTimeCondition",
-            {"value": f"{timeout:g}", "rule": "greaterThan"},
-        )
-        actions.append(f"Added {timeout:g}s Act timeout")
+    timed, routed = 0, 0
+    for act in acts:
+        stop_trigger = _child(act, "StopTrigger")
+        if stop_trigger is None:
+            stop_trigger = _subelement(act, "StopTrigger")
 
-    if stop_on_ego_route_complete:
-        event_name = _ego_route_event(root, "ego_vehicle")
+        if act_timeout is not None and not any(
+            True for _ in _iter(stop_trigger, "SimulationTimeCondition")
+        ):
+            group = _condition_group(stop_trigger)
+            condition = _subelement(
+                group,
+                "Condition",
+                {"name": "OpenADSimTimeout", "delay": "0", "conditionEdge": "rising"},
+            )
+            by_value = _subelement(condition, "ByValueCondition")
+            _subelement(
+                by_value,
+                "SimulationTimeCondition",
+                {"value": f"{act_timeout:g}", "rule": "greaterThan"},
+            )
+            timed += 1
+
         existing_refs = {
             condition.get("storyboardElementRef", "")
             for condition in _iter(stop_trigger, "StoryboardElementStateCondition")
@@ -1068,8 +1155,26 @@ def _ensure_act_stop_trigger(
                     "state": "completeState",
                 },
             )
-            actions.append(f"Added EgoRouteDone condition for event {event_name}")
+            routed += 1
+
+    if timed:
+        source = " from the global StopTrigger" if act_timeout == end_time else ""
+        actions.append(f"Added {act_timeout:g}s timeout{source} to {timed} Act(s)")
+    if routed:
+        actions.append(f"Added EgoRouteDone condition for event {event_name} to {routed} Act(s)")
     return actions
+
+
+def _global_end_time(root: ET.Element) -> Optional[float]:
+    """Earliest SimulationTimeCondition end of the global StopTrigger, which ScenarioRunner ignores."""
+    values = []
+    for condition in _iter(_path(root, "Storyboard", "StopTrigger"), "SimulationTimeCondition"):
+        if condition.get("rule") in ("greaterThan", "greaterOrEqual"):
+            try:
+                values.append(float(condition.get("value", "")))
+            except ValueError:
+                continue
+    return min(values) if values else None
 
 
 def _ensure_criteria(root: ET.Element, driven_distance: float) -> list[str]:
@@ -1204,6 +1309,9 @@ def import_scenario(
     else:
         actions.append("Added RosRouteController to ego_vehicle")
 
+    delays_resolved = _resolve_delay_parameters(root)
+    if delays_resolved:
+        actions.append(f"Resolved parameter references in {delays_resolved} Condition delay attribute(s)")
     rts_added = _ensure_rts(root)
     if rts_added:
         actions.append(f"Added rts-mode=rts to {rts_added} non-ego trajectory/trajectories")

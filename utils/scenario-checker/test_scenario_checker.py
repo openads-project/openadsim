@@ -122,6 +122,85 @@ class ScenarioCheckerTests(unittest.TestCase):
         self.assertIn("EgoRouteDone", condition_names)
         self.assertIn("OpenADSimTimeout", condition_names)
 
+    def test_every_act_gets_stop_trigger_with_global_end_time(self):
+        second_story = (
+            '<Story name="routes"><Act name="routes_act"><ManeuverGroup name="g" maximumExecutionCount="1">'
+            '<Actors selectTriggeringEntities="false"><EntityRef entityRef="car_2"/></Actors></ManeuverGroup>'
+            "<StartTrigger/></Act></Story>"
+        )
+        global_end = (
+            '<StopTrigger><ConditionGroup><Condition name="end" delay="0" conditionEdge="none">'
+            '<ByValueCondition><SimulationTimeCondition value="90" rule="greaterOrEqual"/>'
+            "</ByValueCondition></Condition></ConditionGroup></StopTrigger>"
+        )
+        two_stories = SCENARIO.replace(
+            '<Story name="story">', second_story + '<Story name="story">'
+        )
+
+        def act_stops(scenario_text):
+            self.scenario.write_text(scenario_text, encoding="utf-8")
+            result = import_scenario(self.scenario, output_root=self.output, repo_root=self.root)
+            root = ET.parse(result.scenario_file).getroot()
+            stops = {}
+            for act in (e for e in root.iter() if local_name(e.tag) == "Act"):
+                names = {c.get("name") for c in act.iter() if local_name(c.tag) == "Condition"}
+                values = [c.get("value") for c in act.iter() if local_name(c.tag) == "SimulationTimeCondition"]
+                stops[act.get("name")] = (names, values)
+            return result.actions, stops
+
+        actions, stops = act_stops(two_stories.replace("<StopTrigger/>", global_end))
+        self.assertIn("Added 90s timeout from the global StopTrigger to 2 Act(s)", actions)
+        for name in ("routes_act", "act"):
+            self.assertEqual(stops[name][0], {"OpenADSimTimeout", "EgoRouteDone"})
+            self.assertEqual(stops[name][1], ["90"])
+
+        actions, stops = act_stops(two_stories)
+        self.assertIn("Added 60s timeout to 2 Act(s)", actions)
+        self.assertEqual(stops["routes_act"][1], ["60"])
+
+    def test_along_route_false_is_removed(self):
+        def with_distance_condition(along_route):
+            condition = (
+                '<StopTrigger><ConditionGroup><Condition name="reached" delay="0" conditionEdge="none">'
+                '<ByEntityCondition><TriggeringEntities triggeringEntitiesRule="any">'
+                '<EntityRef entityRef="car_1"/></TriggeringEntities><EntityCondition>'
+                f'<DistanceCondition alongRoute="{along_route}" freespace="false" rule="lessThan" value="3">'
+                '<Position><WorldPosition x="1" y="0"/></Position></DistanceCondition>'
+                "</EntityCondition></ByEntityCondition></Condition></ConditionGroup></StopTrigger>"
+            )
+            return SCENARIO.replace("</Story>\n    <StopTrigger/>", "</Story>\n    " + condition)
+
+        self.scenario.write_text(with_distance_condition("false"), encoding="utf-8")
+        result = import_scenario(self.scenario, output_root=self.output, repo_root=self.root)
+        self.assertIn('Removed 1 OpenSCENARIO 1.0 alongRoute="false" attribute(s)', result.actions)
+        condition = next(
+            e for e in ET.parse(result.scenario_file).getroot().iter()
+            if local_name(e.tag) == "DistanceCondition"
+        )
+        self.assertNotIn("alongRoute", condition.attrib)
+
+    def test_full_image_town_is_a_prebuilt_map(self):
+        self.scenario.write_text(
+            SCENARIO.replace('filepath="campus"', 'filepath="town03_opt"'), encoding="utf-8"
+        )
+        result = import_scenario(
+            self.scenario, output_root=self.output, name="town03", repo_root=self.root
+        )
+        root = ET.parse(result.scenario_file).getroot()
+        logic_file = next(
+            element for element in root.iter() if local_name(element.tag) == "LogicFile"
+        )
+        self.assertEqual(logic_file.get("filepath"), "Town03_Opt")
+
+        # UE5 CARLA has no Town03 without _Opt, so the name must stay exact
+        self.scenario.write_text(
+            SCENARIO.replace('filepath="campus"', 'filepath="Town03"'), encoding="utf-8"
+        )
+        with self.assertRaisesRegex(ScenarioCheckerError, "unknown prebuilt map 'Town03'"):
+            import_scenario(
+                self.scenario, output_root=self.output, name="town03-legacy", repo_root=self.root
+            )
+
     def test_uploaded_opendrive_overrides_prebuilt_logic_file(self):
         opendrive = self.root / "custom.xodr"
         lanelet = self.root / "custom.osm"
