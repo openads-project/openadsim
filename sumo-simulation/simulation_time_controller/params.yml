@@ -1,17 +1,18 @@
 # simulation_time_controller with SUMO: only used with the sumo-time-control profile.
-# Parameters: https://github.com/openads-project/simulation_time_controller/blob/main/simulation_time_controller/README.md
 /**/*:
   ros__parameters:
-    # realtime: auto (largest of 1.0, 0.75, 0.5, 0.25 that SUMO sustains during the warm-up) or a fixed factor
-    sim_rt_factor: auto
+    # realtime: the factor, or auto (the largest that SUMO sustains during the warm-up)
+    # gated: the upper limit. 1.0 keeps the stack's wall-timer nodes at their rate
+    sim_rt_factor: "1.0"
     # sim seconds run as fast as possible before the main phase; < 0: 60 for sim_rt_factor auto, else 0
     warmup_s: -1.0
     # sim seconds per step; a multiple of sim_step of sumo_interface (0.01)
     step_length: 0.05
 
-    # gated: comma-separated gate members, name@P for a member that publishes at most every P sim seconds
-    # sumo_interface publishes its object list at 10 Hz, e.g. gate_topics: /simulation/object_list@0.1
-    gate_topics: ""
+    # gated: comma-separated topics whose messages carry the stamp of their input
+    # topic@P: sent every P sim seconds the ends of the ego and object chains (@0.1: objects_frequency of sumo_interface)
+    gate_topics: "/localization/ego_state_estimation/ego_data@0.1,
+      /understanding/lanelet2_object_list_prediction/object_list@0.1"
     # ids that acknowledge every step on /simulation/step_done
     gate_participants: ""
     gate_timeout: 10.0          # wall seconds a step waits for its gate members

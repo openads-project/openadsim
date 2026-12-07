@@ -1,16 +1,19 @@
 # simulation_time_controller with CARLA: only used with the carla-time-control profile.
 /**/*:
   ros__parameters:
-    # realtime: auto (largest of 1.0, 0.75, 0.5, 0.25 that CARLA sustains during the warm-up) or a fixed factor
-    sim_rt_factor: auto
+    # realtime: the factor, or auto (the largest that CARLA sustains during the warm-up)
+    # gated: the upper limit. 1.0 keeps the stack's wall-timer nodes at their rate
+    sim_rt_factor: "1.0"
     # sim seconds run as fast as possible before the main phase; < 0: 60 for sim_rt_factor auto, else 0
     warmup_s: -1.0
     # sim seconds per step; the controller sets it as CARLA's fixed delta. sensor_tick of the sensors and gate
     # periods (@P) have to be multiples of it.
     step_length: 0.05
 
-    # gated: comma-separated gate members, name@P for a member that publishes at most every P sim seconds.
-    gate_topics: ""
+    # gated: comma-separated topics whose messages carry the stamp of their input
+    # topic@P: sent every P sim seconds the ends of the ego and object chains (@0.1: lidar sensor_tick)
+    gate_topics: "/localization/ego_state_estimation/ego_data,
+      /understanding/lanelet2_object_list_prediction/object_list@0.1"
     # ids that acknowledge every step on /simulation/step_done
     gate_participants: ""
     gate_timeout: 10.0          # wall seconds a step waits for its gate members
