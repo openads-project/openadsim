@@ -1,11 +1,32 @@
 # OpenSCENARIO requirements and feedback for OpenADSim
 
-This document collects the feedback on each scenario delivery, one section per iteration, and the [Requirements](#requirements) for every delivery. Every scenario must pass the OpenADSim scenario checker before delivery:
+This document collects the feedback on each scenario delivery, one section per iteration, and the [Requirements](#requirements) for every delivery.
+
+## Setup
+
+The branch `scenario-import` of OpenADSim contains the Lanelet2 maps, the scenario checker and the ScenarioRunner setup for these scenarios. Clone it with its submodules:
+
+```bash
+git clone --recursive --branch scenario-import https://github.com/openads-project/openadsim.git
+cd openadsim
+```
+
+Every scenario must pass the scenario checker, which imports it into `scenarios/custom-imports`. Then run it closed loop with OpenADStack; `MAP` is the map in `RoadNetwork/LogicFile`:
 
 ```bash
 python3 utils/scenario-checker/scenario_checker.py import <scenario>.xosc \
   --output-root scenarios/custom-imports --name <name>
+
+xhost +local:
+COMPOSE_PROFILES=carla,no-environment,automated-testing,no-perception,planning \
+SCENARIO_FILE=scenarios/custom-imports/<name>/<name>.xosc \
+MAP=<map> \
+docker compose up -d
+docker compose logs --follow carla-scenario-runner-ros-automated-testing
+docker compose down
 ```
+
+[docs/example-scenario-execution.md](docs/example-scenario-execution.md) describes the setup in more detail.
 
 ## Iteration 1: RoadRunner OpenSCENARIO export
 
