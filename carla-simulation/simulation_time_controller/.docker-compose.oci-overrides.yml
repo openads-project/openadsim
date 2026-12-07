@@ -22,8 +22,6 @@ services:
     image: ghcr.io/openads-project/simulation_time_controller:latest_dev_ci  # TODO(release): drop, the release compose pins the image
     environment:
       NAMESPACE: /carla
-      OUTPUT_DIRECTORY: /output
-      SIMULATION_HOST: carla-server
       SIM_TIME_MODE: ${SIM_TIME_MODE:-realtime}
       STATUS_TOPIC: /simulation/status
       STEP_DONE_TOPIC: /simulation/step_done

@@ -34,13 +34,6 @@ services:
       PARAMS: /docker-ros/ws/install/simulation_time_controller/share/simulation_time_controller/config/params.yml
       # SIM_TIME_MODE: 
       SIM_TIME_MODE: "${SIM_TIME_MODE:-realtime}"
-      # BACKEND: 
-      BACKEND: "traci"
-      # SIMULATION_HOST: 
-      SIMULATION_HOST: "sumo-interface"
-      SIMULATION_PORT: ""
-      # OUTPUT_DIRECTORY: 
-      OUTPUT_DIRECTORY: "/output"
     command:
       - /bin/bash
       - -ic
@@ -52,10 +45,6 @@ services:
           use_sim_time:=$${USE_SIM_TIME} \
           params:=$${PARAMS} \
           $${SIM_TIME_MODE:+sim_time_mode:=$${SIM_TIME_MODE}} \
-          $${BACKEND:+backend:=$${BACKEND}} \
-          $${SIMULATION_HOST:+simulation_host:=$${SIMULATION_HOST}} \
-          $${SIMULATION_PORT:+simulation_port:=$${SIMULATION_PORT}} \
-          $${OUTPUT_DIRECTORY:+output_directory:=$${OUTPUT_DIRECTORY}} \
           tick_topic:=$${TICK_TOPIC} \
           status_topic:=$${STATUS_TOPIC} \
           step_done_topic:=$${STEP_DONE_TOPIC}

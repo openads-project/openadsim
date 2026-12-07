@@ -1,6 +1,10 @@
 # simulation_time_controller with SUMO: only used with the sumo-time-control profile.
 /**/*:
   ros__parameters:
+    # the TraCI server of sumo_interface, and the mounted directory for clock_summary.json
+    backend: traci
+    simulation_host: sumo-interface
+    output_directory: /output
     # realtime: the factor, or auto (the largest that SUMO sustains during the warm-up)
     # gated: the upper limit. 1.0 keeps the stack's wall-timer nodes at their rate
     sim_rt_factor: "1.0"

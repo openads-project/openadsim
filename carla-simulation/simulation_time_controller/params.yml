@@ -1,6 +1,10 @@
 # simulation_time_controller with CARLA: only used with the carla-time-control profile.
 /**/*:
   ros__parameters:
+    # the CARLA server, and the mounted directory for clock_summary.json
+    backend: carla
+    simulation_host: carla-server
+    output_directory: /output
     # realtime: the factor, or auto (the largest that CARLA sustains during the warm-up)
     # gated: the upper limit. 1.0 keeps the stack's wall-timer nodes at their rate
     sim_rt_factor: "1.0"

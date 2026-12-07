@@ -18,10 +18,7 @@ services:
       service: ros2-service
     image: ghcr.io/openads-project/simulation_time_controller:latest_dev_ci  # TODO(release): drop, the release compose pins the image
     environment:
-      BACKEND: traci
       NAMESPACE: /sumo
-      OUTPUT_DIRECTORY: /output
-      SIMULATION_HOST: sumo-interface
       SIM_TIME_MODE: ${SIM_TIME_MODE:-realtime}
       STATUS_TOPIC: /simulation/status
       STEP_DONE_TOPIC: /simulation/step_done
