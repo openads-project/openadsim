@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <OpenSCENARIO xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="OpenScenario.xsd">
-    <FileHeader description="aachen_campus_scenario_3-4_2_1" author="simple_scenario" revMajor="1" revMinor="1" date="2026-02-11T14:30:40.470470"/>
+    <FileHeader description="aachen_campus_scenario_3-4_2_1" author="simple_scenario" revMajor="1" revMinor="1" date="2026-02-27T16:10:47.756912"/>
     <CatalogLocations>
         <VehicleCatalog>
             <Directory path="../xosc/Catalogs/Vehicles"/>
