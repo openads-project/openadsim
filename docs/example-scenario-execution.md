@@ -2,7 +2,7 @@
 
 Scenario execution allows the behavior of a system under test, such as OpenADStack, to be assessed within a defined traffic situation. It enables reproducible functional tests, safety analyses, and regression testing.
 
-The default is the complete agentic **[Campus clockwise](../scenarios/agentic/README.md)** scenario: 1.5 laps (~4.7 km) with 17 traffic challenges on `campus`. It was created using AI agents; more details on the generation workflows will follow. It is selected by `SCENARIO_FILE` in the repository `.env` and by the `scenario-execution` GUI preset. To start it directly, follow [Run One Scenario Automatically](#run-one-scenario-automatically).
+The default is the agentic **[campus clockwise](../scenarios/agentic/README.md)** scenario: 1.5 laps (~4.7 km) with 17 traffic challenges on `campus`. It was created using AI agents. It is selected by `SCENARIO_FILE` in the repository `.env` or by the `scenario-execution` GUI preset. To start it directly, follow [Run One Scenario Automatically](#run-one-scenario-automatically).
 
 OpenADSim separates the simulated environment (background traffic and weather) from scenario execution through two independent profile groups:
 
@@ -32,7 +32,7 @@ Demo scenarios are stored in [`scenarios`](https://github.com/openads-project/op
 
 | Scenario | Map | Content | Source |
 | --- | --- | --- | --- |
-| **[`campus_clockwise.xosc`](../scenarios/agentic/README.md) (default)** | `campus` | Complete 4.7 km drive with 17 challenges, including vehicles, cyclists, pedestrians, a roundabout, and a bus stop | [AI agents](../scenarios/agentic/README.md) |
+| [`campus_clockwise.xosc`](../scenarios/agentic/README.md) | `campus` | 4.7 km drive with 17 challenges, including vehicles, cyclists, pedestrians, a roundabout, and a bus stop | [AI agents](../scenarios/agentic/README.md) |
 | `campus_following.xosc` | `campus` | Following a vehicle on a straight route | [scenario.generator](https://scenario.center/generator) |
 | `campus_intersecting_with_vehicle_from_left.xosc` | `campus` | Interaction with a vehicle approaching from the left | [scenario.generator](https://scenario.center/generator) |
 | `campus_merging_following_with_cyclist_from_right.xosc` | `campus` | Merging and following a cyclist approaching from the right | [scenario.generator](https://scenario.center/generator) |
