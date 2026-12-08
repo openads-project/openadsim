@@ -7,7 +7,44 @@ services:
     extends:
       file: ../../openadstack/planning/lanelet2_route_planning/docker-compose.yml
       service: planning.lanelet2-route-planning
+    image: ghcr.io/openads-project/lanelet2_route_planning:latest_panel-improvements_ci # TODO wait for release
     environment:
       PARAMS: /params.yml
     volumes:
       - ./params.yml:/params.yml
+
+  planning.plan-route-action-client:
+    profiles:
+      - planning
+      - ml-planning
+    extends:
+      file: ../../openadstack/utils/compose/docker-compose.template.yml
+      service: ros2-service
+    image: ghcr.io/openads-project/lanelet2_route_planning:latest_panel-improvements_ci # wait for release
+    environment:
+      # --- name ------
+      NAMESPACE: /planning
+      NAME: plan_route_action_client
+      # --- inputs ----
+      GLOBAL_ROUTE_TOPIC: /planning/lanelet2_route_planning/global_route
+      # --- outputs ---
+      PLAN_ROUTE_ACTION: /planning/lanelet2_route_planning/plan_route
+      # --- other -----
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      USE_SIM_TIME: ${USE_SIM_TIME:-false}
+      PARAMS: /params.yml
+    command:
+      - /bin/bash
+      - -ic
+      - |
+        ros2 launch plan_route_action_client plan_route_action_client_launch.py \
+          namespace:=$${NAMESPACE} \
+          name:=$${NAME} \
+          log_level:=$${LOG_LEVEL} \
+          use_sim_time:=$${USE_SIM_TIME} \
+          params:=$${PARAMS} \
+          global_route_topic:=$${GLOBAL_ROUTE_TOPIC} \
+          plan_route_action:=$${PLAN_ROUTE_ACTION}
+    volumes:
+      - ./params.yml:/params.yml
+
