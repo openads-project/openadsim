@@ -2,6 +2,8 @@
 
 Scenario execution allows the behavior of a system under test, such as OpenADStack, to be assessed within a defined traffic situation. It enables reproducible functional tests, safety analyses, and regression testing.
 
+The default is the agentic **[campus clockwise](../scenarios/agentic/README.md)** scenario: 1.5 laps (~4.7 km) with 17 traffic challenges on `campus`. It was created using AI agents. It is selected by `SCENARIO_FILE` in the repository `.env` or by the `scenario-execution` GUI preset. To start it directly, follow [Run One Scenario Automatically](#run-one-scenario-automatically).
+
 OpenADSim separates the simulated environment (background traffic and weather) from scenario execution through two independent profile groups:
 
 | Group | Compose profiles | Use case |
@@ -26,18 +28,19 @@ OpenSCENARIO does not define test criteria, but the CARLA scenario runner evalua
 
 ## Demo Scenarios
 
-Demo scenarios are stored in [`scenarios`](https://github.com/openads-project/openadsim/tree/main/scenarios). Four use `campus`, one uses `aldenhoven`, and one uses a synthetic OpenDRIVE map. `campus` and `aldenhoven` are two of the prebuilt CARLA maps included with OpenADSim.
+Demo scenarios are stored in [`scenarios`](https://github.com/openads-project/openadsim/tree/main/scenarios). Five use `campus`, one uses `aldenhoven`, and one uses a synthetic OpenDRIVE map. `campus` and `aldenhoven` are two of the prebuilt CARLA maps included with OpenADSim.
 
 | Scenario | Map | Content | Source |
 | --- | --- | --- | --- |
-| `campus_following.xosc` | `campus` | Following a vehicle on a straight route | `scenario.generator` (will be released soon) |
-| `campus_intersecting_with_vehicle_from_left.xosc` | `campus` | Interaction with a vehicle approaching from the left | `scenario.generator` (will be released soon) |
-| `campus_merging_following_with_cyclist_from_right.xosc` | `campus` | Merging and following a cyclist approaching from the right | `scenario.generator` (will be released soon) |
+| [`campus_clockwise.xosc`](../scenarios/agentic/README.md) | `campus` | 4.7 km drive with 17 challenges, including vehicles, cyclists, pedestrians, a roundabout, and a bus stop | [AI agents](../scenarios/agentic/README.md) |
+| `campus_following.xosc` | `campus` | Following a vehicle on a straight route | [scenario.generator](https://scenario.center/generator) |
+| `campus_intersecting_with_vehicle_from_left.xosc` | `campus` | Interaction with a vehicle approaching from the left | [scenario.generator](https://scenario.center/generator) |
+| `campus_merging_following_with_cyclist_from_right.xosc` | `campus` | Merging and following a cyclist approaching from the right | [scenario.generator](https://scenario.center/generator) |
 | `campus_turning_left.xosc` | `campus` | Ego left-turn route | [simple-scenario](https://github.com/ika-rwth-aachen/simple-scenario) |
 | `atc_turn_left_intersecting_vehicle_from_left_turning_left.xosc` | `aldenhoven` | Left turn with an intersecting vehicle from the left | [simple-scenario](https://github.com/ika-rwth-aachen/simple-scenario) |
 | `synthetic_curve_cut_in.xosc` | Custom `synthetic_curve_cut_in.xodr` | Vehicle cut-in on a curved road | [simple-scenario](https://github.com/ika-rwth-aachen/simple-scenario) |
 
-The scenarios can be used as templates or replaced with compatible OpenSCENARIO files. Authoring tools such as [simple-scenario](https://github.com/ika-rwth-aachen/simple-scenario) and `scenario.generator` (will be released soon) support the creation of individual concrete scenarios. Real-world scenarios can also be explored using [scenario.center](https://scenario.center).
+The scenarios can be used as templates or replaced with compatible OpenSCENARIO files. Authoring tools such as [simple-scenario](https://github.com/ika-rwth-aachen/simple-scenario) and [scenario.generator](https://scenario.center/generator) support the creation of individual concrete scenarios. Real-world scenarios can also be explored using [scenario.center](https://scenario.center).
 
 > [!NOTE]
 > **Extending the workflow with [scenario.center](https://scenario.center/)**
@@ -84,10 +87,12 @@ The `automated-testing` profile starts `SCENARIO_FILE` immediately and reports t
 
    ```bash
    COMPOSE_PROFILES=carla,no-environment,automated-testing,no-perception,planning \
-   SCENARIO_FILE=scenarios/scenario-generator/campus_following.xosc \
-   MAP=campus \
+   SCENARIO_FILE=scenarios/agentic/campus_clockwise.xosc \
+   MAP=campus TRAFFIC=none WEATHER=MapDefault \
    docker compose up -d
    ```
+
+   Alternatively, apply the `scenario-execution` preset in the Configuration GUI. It selects the complete Campus clockwise scenario on the prebuilt `campus` map with background traffic disabled. The scenario finishes at its destination or after 1200 seconds of simulation time.
 
 2. Follow the scenario-runner output until the test has finished:
 

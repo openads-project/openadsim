@@ -2,6 +2,7 @@
 
 from models import (
     AdditionalOptionsConfig,
+    DEFAULT_SCENARIO_FILE,
     MapConfig,
     PrebuiltMap,
     PerceptionProfile,
@@ -31,14 +32,11 @@ PRESETS = {
             vehicle_sensor_file="karl-basic.json",
         ),
         map=MapConfig(
-            prebuilt_map=None,
-            custom_opendrive="scenarios/simple-scenario/synthetic_curve_cut_in.xodr",
-            custom_lanelet="scenarios/simple-scenario/synthetic_curve_cut_in.osm",
-            spawn_point="100.0,100.0,-100.0,0.0",
+            prebuilt_map=PrebuiltMap.CAMPUS,
         ),
         # No background traffic and the map's weather: reproducible runs.
         scenario=ScenarioConfig(
-            scenario_file="scenarios/simple-scenario/synthetic_curve_cut_in.xosc",
+            scenario_file=DEFAULT_SCENARIO_FILE,
             traffic=TRAFFIC_NONE,
         ),
         additional=AdditionalOptionsConfig(
@@ -56,6 +54,7 @@ PRESETS = {
             prebuilt_map=PrebuiltMap.CAMPUS,
             spawn_point="50.779551,6.050371,256.0,-8.0,wgs84",
         ),
+        scenario=ScenarioConfig(scenario_file=""),
         additional=AdditionalOptionsConfig(
             example_overlay="cooperative-perception",
             testing_profile=TestingProfile.DISABLED,
