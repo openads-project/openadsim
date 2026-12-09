@@ -14,7 +14,7 @@ services:
         condition: service_healthy
     extends:
       file: ../../openadstack/openadstack/utils/compose/docker-compose.template.yml
-      service: gpu-x11-service
+      service: gpu-nvidia-x11-service
     command:
       - /bin/bash
       - -ic

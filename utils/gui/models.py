@@ -36,6 +36,13 @@ class Rmw(str, Enum):
     FASTRTPS = "fastrtps"
 
 
+class Gpu(str, Enum):
+    """GPU of the compose service templates: NVIDIA device reservation or CPU (software) rendering."""
+
+    NVIDIA = "nvidia"
+    NONE = "none"
+
+
 class SimulationProfile(str, Enum):
     CARLA = "carla"
     SUMO = "sumo"
@@ -430,6 +437,7 @@ class AdditionalOptionsConfig(BaseModel):
 
     use_sim_time: bool = True
     ros_tracing: bool = False
+    gpu: Gpu = Gpu.NVIDIA
     rmw: Rmw = Rmw.ZENOH
     simulation: SimulationProfile = SimulationProfile.CARLA
     example_overlay: str = ""
@@ -497,7 +505,7 @@ class SimulationConfig(BaseModel):
             ],
         ),
         ("### Scenario Configuration", ["SCENARIO_FILE", "TRAFFIC", "WEATHER"]),
-        ("### Additional Options", ["USE_SIM_TIME", "ROS_TRACING"]),
+        ("### Additional Options", ["USE_SIM_TIME", "ROS_TRACING", "GPU"]),
     ]
     OPTIONAL_EMPTY_ENV_KEYS: ClassVar[set[str]] = {"COMPOSE_FILE"}
 
@@ -515,6 +523,8 @@ class SimulationConfig(BaseModel):
             self.additional.perception_profile = PerceptionProfile.DISABLED
             self.additional.planning_profile = PlanningProfile.CLASSIC
         else:
+            # CARLA cannot run without an NVIDIA GPU; only SUMO supports GPU=none.
+            self.additional.gpu = Gpu.NVIDIA
             self.vehicle.normalize()
             if self.additional.perception_profile == PerceptionProfile.ENABLED:
                 self.vehicle.ensure_perception_sensor_file()
@@ -809,6 +819,8 @@ class SimulationConfig(BaseModel):
                 env_vars.get("ROS_TRACING", "false"),
                 default=False,
             ),
+            # Empty or unset falls back to nvidia, like `${GPU:-nvidia}` in the compose templates.
+            gpu=Gpu(env_vars.get("GPU", "").strip().lower() or Gpu.NVIDIA.value),
             simulation=simulation,
             example_overlay=cls._infer_example_overlay_from_compose(
                 env_vars.get("COMPOSE_FILE", env_vars.get("COMPOSE_FILES", "")),
@@ -1239,6 +1251,19 @@ class SimulationConfig(BaseModel):
                     label="Enable ROS Tracing",
                     description="Enable tracing for performance analysis.",
                     control="bool",
+                ),
+                UiField(
+                    path="additional.gpu",
+                    env_name="GPU",
+                    label="GPU",
+                    description=(
+                        "nvidia: RViz and the SUMO window render on an NVIDIA GPU (requires the "
+                        "NVIDIA Container Toolkit). none: they render on the CPU, so no GPU is "
+                        "required. SUMO only; CARLA always requires nvidia."
+                    ),
+                    control="select",
+                    options=tuple(gpu.value for gpu in Gpu),
+                    disabled=not sumo_selected,
                 ),
             ),
         )

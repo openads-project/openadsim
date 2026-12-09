@@ -35,6 +35,7 @@ All variables below can be set through the Configuration GUI or manually in `.en
 | `WEATHER` | CARLA weather, applied by `carla-client` as part of the `environment` profile. `MapDefault` (default) leaves the map's weather alone. `Cycle` runs a day/night cycle with passing storms. A fixed weather is `OpenADSAfternoon` or a [CARLA weather preset](https://carla.readthedocs.io/en/latest/python_api/#carlaweatherparameters). A scenario that sets its own weather (`EnvironmentAction`) overrides `WEATHER` when it starts; `Cycle` then pauses until the next map load. | `MapDefault`, `Cycle`, `OpenADSAfternoon`, `ClearNoon`, `WetCloudySunset` |
 | `USE_SIM_TIME` | Enables ROS simulated time across the stack. Must stay `true` in this setup. | `true` |
 | `ROS_TRACING` | Enables ROS 2 tracing for supported services. | `false`, `true` |
+| `GPU` | GPU access for services that only render, such as RViz and the SUMO window. `nvidia` (default) reserves an NVIDIA GPU and requires the [NVIDIA Container Toolkit](https://github.com/NVIDIA/nvidia-container-toolkit). `none` renders on the CPU (Mesa software rendering) and requires no GPU. SUMO only: CARLA, Triton, and perception always require an NVIDIA GPU. | `nvidia`, `none` |
 
 ## Service Profiles
 

@@ -20,3 +20,4 @@ services:
       - STREAMLIT_SERVER_FILE_WATCHER_TYPE=none
       - HOST_REPO_PATH=${PWD}
       - DISPLAY=${DISPLAY:-}
+      - __GLX_VENDOR_LIBRARY_NAME # taken from host and passed on to the started services, see the compose service templates

@@ -15,6 +15,7 @@ from checks import validate_config
 from control import (
     docker_available,
     list_compose_containers,
+    nvidia_runtime_available,
     resolve_runtime_repo_root,
     run_process,
     run_processes,
@@ -53,6 +54,13 @@ def load_current_config() -> Optional[SimulationConfig]:
     except Exception as exc:
         st.error(f"Error loading current config: {exc}")
         return None
+
+
+def _nvidia_runtime_available() -> Optional[bool]:
+    # Queried once per session: the Docker daemon configuration does not change while the GUI runs.
+    if "nvidia_runtime_available" not in st.session_state:
+        st.session_state.nvidia_runtime_available = nvidia_runtime_available()
+    return st.session_state.nvidia_runtime_available
 
 
 def _to_widget_value(value: Any) -> Any:
@@ -1067,6 +1075,12 @@ def _render_configuration_tab(config: SimulationConfig):
         st.warning("Validation warnings")
         for issue in validation.warnings:
             st.caption(f"- {issue.path}: {issue.message}")
+
+    if config.additional.gpu.value == "nvidia" and _nvidia_runtime_available() is False:
+        st.warning(
+            "Docker reports no NVIDIA runtime (NVIDIA Container Toolkit), so services that require "
+            "GPU=nvidia will not start. Without an NVIDIA GPU, select SUMO and set GPU to none."
+        )
 
     with st.expander("Generated ENV"):
         st.json(config.to_env_dict())

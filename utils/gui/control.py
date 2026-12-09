@@ -1,5 +1,6 @@
 """Runtime control helpers for Docker Compose actions triggered by the Configuration GUI."""
 
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -50,6 +51,18 @@ def run_processes(
 def docker_available() -> bool:
     ok, _ = run_process(["docker", "version", "--format", "{{.Client.Version}}"], timeout_seconds=20)
     return ok
+
+
+def nvidia_runtime_available() -> Optional[bool]:
+    """Whether the Docker daemon has the `nvidia` runtime of the NVIDIA Container Toolkit; None if unknown."""
+    ok, output = run_process(["docker", "info", "--format", "{{json .Runtimes}}"], timeout_seconds=20)
+    if not ok:
+        return None
+    try:
+        runtimes = json.loads(output or "{}") or {}
+    except json.JSONDecodeError:
+        return None
+    return "nvidia" in runtimes
 
 
 def _is_gui_container(row: dict[str, str]) -> bool:

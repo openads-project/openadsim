@@ -6,7 +6,7 @@ OpenADSim provides a complete closed-loop simulation environment for running and
 > Make sure that the general [OpenADS system requirements](https://openads-project.github.io/start/start.html#requirements) are met.
 
 - CARLA-based simulation requires an NVIDIA GPU, an installed NVIDIA driver, and the [NVIDIA Container Toolkit](https://github.com/NVIDIA/nvidia-container-toolkit)
-- SUMO-based simulation is more lightweight and can also run without a dedicated GPU
+- SUMO-based simulation is more lightweight and can also run without a dedicated GPU: set `GPU=none` in the `.env` or in the Configuration GUI. RViz and the SUMO window then render on the CPU.
 
 > [!NOTE]
 > Graphical applications started from containers need access to the local X server, which can be granted by running the following command in a terminal:

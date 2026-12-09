@@ -14,7 +14,7 @@ services:
         condition: service_healthy
     extends:
       file: ../../openadstack/openadstack/utils/compose/docker-compose.template.yml
-      service: gpu-x11-service
+      service: gpu-nvidia-x11-service
     healthcheck:
       test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/2000"]
       start_period: 30s

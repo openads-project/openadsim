@@ -8,6 +8,7 @@ from typing import Optional
 
 from models import (
     GLOBAL_SENSOR_FILE,
+    Gpu,
     PerceptionProfile,
     PlanningProfile,
     PREBUILT_MAP_DEFAULTS,
@@ -421,6 +422,14 @@ def validate_config(config: SimulationConfig, repo_root: Optional[Path] = None) 
             ValidationIssue(
                 path="additional.planning_profile",
                 message="Planning profile must be planning for SUMO",
+            )
+        )
+
+    if not sumo_selected and config.additional.gpu != Gpu.NVIDIA:
+        result.errors.append(
+            ValidationIssue(
+                path="additional.gpu",
+                message="CARLA requires GPU=nvidia; GPU=none is supported for SUMO only",
             )
         )
 
