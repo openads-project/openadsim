@@ -50,7 +50,7 @@ All variables below can be set through the Configuration GUI or manually in `.en
 
 CARLA uses one profile from both the Environment and Testing groups. Their defaults are `environment` and `manual-testing`. SUMO uses neither group.
 
-Add `bag-recording` when ROS bag capture is required.
+Add `bag-recording` when ROS bag capture is required. Each run is stored in `<BAG_DIRECTORY>/<scenario name>/rosbag2_<YYYY_MM_DD-HH_MM_SS>/` when a scenario is selected in `.env` (`manual/` without `SCENARIO_FILE`). `BAG_DIRECTORY` is relative to the repository root and defaults to `openadstack/monitoring/volume`. Message timestamps use the simulation clock. Stop a recording with `docker compose down`, so the recorder can finish the bag.
 
 ## Service Overview
 
