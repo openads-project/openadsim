@@ -15,7 +15,7 @@ services:
     extends:
       file: ../../openadstack/openadstack/utils/compose/docker-compose.template.yml
       service: ros2-service
-    image: ghcr.io/openads-project/simulation_adapter:v1.5.0
+    image: ghcr.io/openads-project/simulation_adapter:v1.5.1
     environment:
       # --- name ------
       # NAMESPACE: /
