@@ -57,6 +57,7 @@ services:
         exec ros2 bag record \
           --storage mcap \
           --output "$$TARGET_DIR/$$BAG_NAME" \
+          --use-sim-time \
           --topics \
           /rosout \
           /tf \
