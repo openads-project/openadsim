@@ -15,7 +15,7 @@ services:
       file: ../../openadstack/openadstack/utils/compose/docker-compose.template.yml
       service: ros2-service
     restart: unless-stopped # requires incoming topic
-    image: ghcr.io/openads-project/monitoring:v26.10.20
+    image: ghcr.io/openads-project/monitoring:v26.12.8
     environment:
       # --- name ------
       NAMESPACE: /

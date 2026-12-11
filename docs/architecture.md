@@ -31,6 +31,15 @@ Simulation backends used with OpenADSim must support the following interfaces an
 
 For scenario execution, support for ASAM standards such as *OpenSCENARIO* and *OpenDRIVE* is recommended.
 
+### Versions
+
+| Backend | Version | Provided by |
+| ------- | ------- | ----------- |
+| CARLA | 1.0.0 (Unreal Engine 5.8) | [carla-simulator](https://github.com/openads-project/carla-simulator) `v1.0.0-1.0.1` |
+| SUMO | 1.28.0 | [sumo_interface](https://github.com/openads-project/sumo_interface) `v1.1.1` |
+
+All services run on ROS 2 Jazzy with `rmw_zenoh_cpp`.
+
 ### CARLA: Full End-to-End Simulation
 
 [CARLA](https://carla.org/) is used for high-fidelity closed-loop simulation with full sensor integration and scenario-based testing.

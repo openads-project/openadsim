@@ -3,6 +3,8 @@
 <p align="center">
   <a href="https://openads-project.github.io"><img src="https://img.shields.io/badge/OpenADS-45ccc6"/></a>
   <a href="https://www.ros.org"><img src="https://img.shields.io/badge/ROS 2-jazzy-22314e"/></a>
+  <a href="https://github.com/openads-project/carla-simulator"><img src="https://img.shields.io/badge/CARLA-1.0.0-0055A4"/></a>
+  <a href="https://eclipse.dev/sumo/"><img src="https://img.shields.io/badge/SUMO-1.28.0-2E7D32"/></a>
   <a href="https://github.com/openads-project/openadsim/releases/latest"><img src="https://img.shields.io/github/v/release/openads-project/openadsim"/></a>
   <a href="https://github.com/openads-project/openadsim/blob/main/LICENSE"><img src="https://img.shields.io/github/license/openads-project/openadsim"/></a>
 </p>

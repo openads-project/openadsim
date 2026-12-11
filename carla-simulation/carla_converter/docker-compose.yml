@@ -15,7 +15,8 @@ services:
     extends:
       file: ../../openadstack/openadstack/utils/compose/docker-compose.template.yml
       service: ros2-service
-    image: ghcr.io/openads-project/carla_converter:v1.4.0
+    # TEMPORARY until carla_converter v1.5.0 (zenoh 1.10.1), do not commit
+    image: ghcr.io/openads-project/carla_converter:latest_update-base-dependencies_ci # TODO
     environment:
       # --- name ------
       # NAMESPACE: /
