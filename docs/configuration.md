@@ -56,6 +56,8 @@ Add `bag-recording` when ROS bag capture is required.
 
 Add `carla-time-control` (with `carla`) or `sumo-time-control` (with `sumo`) to let [simulation_time_controller](https://github.com/openads-project/simulation_time_controller) control the simulation time; `SIM_TIME_MODE` selects the mode. The real-time factor (`auto` or 0.25 to 1.0), the gate members of `gated` (`gate_topics`, `gate_participants`, `name@P` for members that publish every P sim seconds), the timeouts and the duration are set in `carla-simulation/simulation_time_controller/params.yml` (`sumo-simulation/simulation_time_controller/params.yml` for SUMO). With `carla-time-control`, also set `CARLA_BRIDGE_PASSIVE=true`. The Configuration GUI and `scenario-execution.py` set the profile and `CARLA_BRIDGE_PASSIVE` together.
 
+Add `dataset-recording` to record a dataset with [simulation_data_recorder](https://github.com/openads-project/simulation_data_recorder), with any simulator. It records the topics of `utils/simulation_data_recorder/params.yml` together with the run's configuration variables. For complete data, use it with `SIM_TIME_MODE=gated` and add the topics you want to gate to `gate_topics` of the controller. The dataset goes to `output/dataset/` next to its Compose file, or to the run directory (`DATA_DIRECTORY`) under `scenario-execution.py`. An existing `dataset/` is not overwritten, so the recorder then exits with an error.
+
 ## Service Overview
 
 The following overview lists the Docker Compose services involved in OpenADSim and shows which profiles activate them. Services marked *always* have no profile assigned and therefore start with every configuration.
@@ -102,6 +104,7 @@ OpenADStack services, their roles, and interfaces are documented in the [OpenADS
 | `monitoring.rviz-carla` | `carla` | RViz visualization with the CARLA display configuration |
 | `monitoring.rviz-sumo` | `sumo` | RViz visualization with the SUMO display configuration |
 | `monitoring.bag-recorder` | `bag-recording` | Optionally records ROS bags after the route topic becomes available |
+| `simulation-data-recorder` | `dataset-recording` | Records a dataset ([simulation_data_recorder](https://github.com/openads-project/simulation_data_recorder)); `dataset/` goes to `output/` next to its Compose file, or to the run directory under `scenario-execution.py` |
 | `carla.simulation-time-controller`, `sumo.simulation-time-controller` | `carla-time-control`, `sumo-time-control` | Tick master in the mode `SIM_TIME_MODE` ([simulation_time_controller](https://github.com/openads-project/simulation_time_controller)); `clock_summary.json` goes to `output/` next to its Compose file, or to the run directory under `scenario-execution.py` |
 | `gui` | `gui` | Web-based Configuration GUI on port 8501 |
 
