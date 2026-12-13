@@ -28,8 +28,10 @@ services:
       # The native ROS 2 interface runs on Zenoh and needs a Zenoh router (rmw_zenohd).
       # ZENOH_CONFIG_OVERRIDE patches individual keys of the Zenoh session config
       # shipped with CARLA (peer mode, tcp/localhost:7447).
+      # ZENOH_CONFIG_OVERRIDE: connect/endpoints=["tcp/zenoh-router:7447"]
       ZENOH_CONFIG_OVERRIDE: >-
         connect/endpoints=["tcp/zenoh-router:7447"]
+        ;qos/publication=[{key_exprs:["**"],config:{congestion_control:"${CARLA_CONGESTION_CONTROL:-drop}"}}]
     # command:
     #   - /bin/bash
     #   - -ic

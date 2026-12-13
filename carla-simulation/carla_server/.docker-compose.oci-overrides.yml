@@ -15,6 +15,13 @@ services:
     extends:
       file: ../../openadstack/openadstack/utils/compose/docker-compose.template.yml
       service: gpu-x11-service
+    environment:
+      # CARLA publishes with Zenoh's default congestion control `drop`: a message that finds the
+      # transmission queue full is dropped, also on a reliable topic. CARLA_CONGESTION_CONTROL=block
+      # makes every CARLA publisher wait instead, so that a gated run gets every camera frame.
+      ZENOH_CONFIG_OVERRIDE: >-
+        connect/endpoints=["tcp/zenoh-router:7447"]
+        ;qos/publication=[{key_exprs:["**"],config:{congestion_control:"${CARLA_CONGESTION_CONTROL:-drop}"}}]
     command:
       - /bin/bash
       - -ic
