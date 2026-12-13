@@ -1,0 +1,64 @@
+/**/*:
+  ros__parameters:
+    output_directory: /output
+    # exact names; a listed topic that is not published is not recorded. The sensors cover every karl rig
+    # (karl-minimal, karl-basic, karl-all) of carla-simulation/carla_spawn_objects/objects.
+    topics:
+      # time
+      - /clock
+      - /tf
+      - /tf_static
+      - /simulation/tick
+      - /simulation/status
+      - /simulation/step_done
+      # ground truth
+      - /simulation/object_list
+      - /simulation/object_list_fixed
+      - /simulation/odometry
+      - /simulation/imu
+      - /simulation/vehicle_state
+      - /carla/ego_vehicle/odometry
+      - /carla/ego_vehicle/imu
+      - /carla/ego_vehicle/gnss
+      - /carla/ego_vehicle/vehicle_status
+      - /carla/ego_vehicle/vehicle_control_cmd
+      - /carla/traffic_lights/status
+      # stack
+      - /localization/ego_state_estimation/ego_data
+      - /understanding/lanelet2_object_list_prediction/object_list
+      - /planning/lanelet2_route_planning/route
+      - /planning/trajectory_optimization/trajectory
+      - /control/ackermann_trajectory_control/controls
+      # sensors
+      - /carla/ego_vehicle/karl_rack_cameras/camera_front_center/camera_info
+      - /carla/ego_vehicle/karl_rack_cameras/camera_front_left/camera_info
+      - /carla/ego_vehicle/karl_rack_cameras/camera_front_right/camera_info
+      - /carla/ego_vehicle/karl_rack_cameras/camera_mid_left/camera_info
+      - /carla/ego_vehicle/karl_rack_cameras/camera_mid_right/camera_info
+      - /carla/ego_vehicle/karl_rack_cameras/camera_rear_center/camera_info
+      - /carla/ego_vehicle/karl_rack_cameras/camera_rear_left/camera_info
+      - /carla/ego_vehicle/karl_rack_cameras/camera_rear_right/camera_info
+      - /carla/ego_vehicle/karl_rack_radars/radar_f/point_cloud
+      - /carla/ego_vehicle/karl_rack_radars/radar_fl/point_cloud
+      - /carla/ego_vehicle/karl_rack_radars/radar_fr/point_cloud
+    compress:
+      images:                         # recorded as <topic>/compressed (JPEG)
+        - /carla/ego_vehicle/karl_rack_cameras/camera_front_center/image
+        - /carla/ego_vehicle/karl_rack_cameras/camera_front_left/image
+        - /carla/ego_vehicle/karl_rack_cameras/camera_front_right/image
+        - /carla/ego_vehicle/karl_rack_cameras/camera_mid_left/image
+        - /carla/ego_vehicle/karl_rack_cameras/camera_mid_right/image
+        - /carla/ego_vehicle/karl_rack_cameras/camera_rear_center/image
+        - /carla/ego_vehicle/karl_rack_cameras/camera_rear_left/image
+        - /carla/ego_vehicle/karl_rack_cameras/camera_rear_right/image
+      point_clouds:                   # recorded as <topic>/cloudini (Cloudini)
+        - /carla/ego_vehicle/karl_rack_lidars/lidar_fl/point_cloud
+        - /carla/ego_vehicle/karl_rack_lidars/lidar_fr/point_cloud
+        - /carla/ego_vehicle/karl_rack_lidars/lidar_front/point_cloud
+        - /carla/ego_vehicle/karl_rack_lidars/lidar_rl/point_cloud
+        - /carla/ego_vehicle/karl_rack_lidars/lidar_rr/point_cloud
+    metadata_env: "COMPOSE_PROFILES,VEHICLE,SENSORS,MAP,SPAWN_POINT,SCENARIO_FILE,TRAFFIC,WEATHER,SIM_TIME_MODE"
+    storage:
+      storage_id: mcap
+      storage_preset_profile: zstd_fast
+      max_bagfile_duration: 0

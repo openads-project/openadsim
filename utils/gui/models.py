@@ -66,6 +66,11 @@ class PlanningProfile(str, Enum):
     CLASSIC = "planning"
 
 
+def time_control_profile(simulation: SimulationProfile) -> str:
+    """Opt-in profile of simulation_time_controller for a simulation: carla-time-control or sumo-time-control."""
+    return f"{simulation.value}-time-control"
+
+
 GLOBAL_SENSOR_FILE = "global-sensors.json"
 
 COSIM_OVERRIDE_FILE = "carla-sumo-simulation/docker-compose.override.yml"
@@ -483,6 +488,26 @@ class ScenarioConfig(BaseModel):
         return self.traffic != TRAFFIC_NONE or self.weather != WEATHER_MAP_DEFAULT
 
 
+class SimTimeMode(str, Enum):
+    """SIM_TIME_MODE of simulation_time_controller. DISABLED: no carla-time-control or sumo-time-control
+    profile, the simulators keep their own timing. Any other mode adds the profile of the simulation."""
+    DISABLED = ""
+    REALTIME = "realtime"
+    GATED = "gated"
+    FAST = "fast"
+
+
+class TimingConfig(BaseModel):
+    """Opt-in time control by simulation_time_controller: the carla-time-control or sumo-time-control
+    profile starts it, SIM_TIME_MODE selects the mode. The real-time factor, gate members and timeouts
+    are in its params.yml next to its Compose file."""
+
+    sim_time_mode: SimTimeMode = SimTimeMode.DISABLED
+
+    def normalize(self):
+        pass
+
+
 class CosimConfig(BaseModel):
     cosim_scenario: str = ""
     sumo_cfg: str = ""
@@ -509,6 +534,7 @@ class AdditionalOptionsConfig(BaseModel):
         "testing_profile",
         "perception_profile",
         "planning_profile",
+        "time_control",
     }
 
     use_sim_time: bool = True
@@ -521,6 +547,8 @@ class AdditionalOptionsConfig(BaseModel):
     testing_profile: TestingProfile = TestingProfile.MANUAL
     perception_profile: PerceptionProfile = PerceptionProfile.DISABLED
     planning_profile: PlanningProfile = PlanningProfile.CLASSIC
+    # carla-time-control / sumo-time-control: derived from TimingConfig in SimulationConfig.apply_defaults()
+    time_control: bool = False
 
     def normalize(self):
         self.use_sim_time = True
@@ -547,6 +575,8 @@ class AdditionalOptionsConfig(BaseModel):
                 ]
             )
         parts.extend([self.perception_profile.value, self.planning_profile.value])
+        if self.time_control:
+            parts.append(time_control_profile(self.simulation))
         return ",".join(parts)
 
     @env_export("COMPOSE_FILE")
@@ -565,6 +595,7 @@ class SimulationConfig(BaseModel):
     scenario: ScenarioConfig = Field(default_factory=ScenarioConfig)
     cosim: CosimConfig = Field(default_factory=CosimConfig)
     additional: AdditionalOptionsConfig = Field(default_factory=AdditionalOptionsConfig)
+    timing: TimingConfig = Field(default_factory=TimingConfig)
 
     ENV_LAYOUT: ClassVar[list[tuple[str, list[str]]]] = [
         (
@@ -585,16 +616,24 @@ class SimulationConfig(BaseModel):
             ],
         ),
         ("### Scenario Configuration", ["SCENARIO_FILE", "TRAFFIC", "WEATHER"]),
-        ("### Co-Simulation Configuration", ["COSIM_SCENARIO", "SUMO_CFG"]),
-        ("### Additional Options", ["USE_SIM_TIME","CARLA_START_TIME", "ROS_TRACING"]),
+        ("### Additional Options", ["USE_SIM_TIME", "ROS_TRACING"]),
     ]
     OPTIONAL_EMPTY_ENV_KEYS: ClassVar[set[str]] = {"COMPOSE_FILE"}
 
     def model_post_init(self, __context: Any):
         self.apply_defaults()
 
+    @env_export("CARLA_BRIDGE_PASSIVE")
+    def export_carla_bridge_passive(self) -> bool:
+        """With carla-time-control, simulation_time_controller ticks the world, so the bridge is passive."""
+        return (self.timing.sim_time_mode != SimTimeMode.DISABLED
+                and self.additional.simulation == SimulationProfile.CARLA)
+
     def apply_defaults(self):
         self.additional.normalize()
+        self.timing.normalize()
+        # The time control profile follows the mode: simulation_time_controller runs only when it has a mode.
+        self.additional.time_control = self.timing.sim_time_mode != SimTimeMode.DISABLED
         if self.additional.simulation == SimulationProfile.SUMO:
             self.vehicle.vehicle = Vehicle.KARL
             self.vehicle.global_sensors_enabled = False
@@ -926,13 +965,30 @@ class SimulationConfig(BaseModel):
             planning_profile=planning_profile,
         )
 
+        # The profile switches time control on; SIM_TIME_MODE only selects the mode (empty: realtime, as in
+        # the Compose file). Without the profile, a SIM_TIME_MODE has no effect.
+        sim_time_mode = SimTimeMode.DISABLED
+        if time_control_profile(simulation) in compose_profiles:
+            sim_time_mode = cls._parse_enum(SimTimeMode, env_vars.get("SIM_TIME_MODE", ""), SimTimeMode.DISABLED)
+            if sim_time_mode == SimTimeMode.DISABLED:
+                sim_time_mode = SimTimeMode.REALTIME
+        timing = TimingConfig(sim_time_mode=sim_time_mode)
+
         return cls(
             vehicle=vehicle_config,
             map=map_config,
             scenario=scenario,
             cosim=cosim,
             additional=additional,
+            timing=timing,
         )
+
+    @staticmethod
+    def _parse_enum(enum_cls, value: str, default):
+        try:
+            return enum_cls((value or "").strip().lower())
+        except ValueError:
+            return default
 
     @classmethod
     def from_env_file(cls, filepath: Path | str) -> Optional["SimulationConfig"]:
@@ -1257,10 +1313,11 @@ class SimulationConfig(BaseModel):
                     label="Traffic",
                     description=(
                         "Background traffic: none, light (default, 30 vehicles and 10 "
-                        "walkers), medium (60 and 30) or dense (100 and 60). Vehicles and "
-                        "walkers spawn around the ego vehicle, 70% within 200 m, and respawn "
-                        "near it once they are more than 500 m away. The traffic runs alongside "
-                        "a scenario. CARLA only; SUMO generates its own traffic."
+                        "walkers), medium (45 and 15) or dense (60 and 30). Vehicles and "
+                        "walkers spawn around the ego vehicle, none closer than 100 m, 70% "
+                        "within 200 m, and respawn near it once they are more than 500 m away. "
+                        "The traffic runs alongside a scenario. Dense can fall below real time "
+                        "(about 0.8 on the campus map). CARLA only; SUMO generates its own traffic."
                     ),
                     control="select",
                     options=TRAFFIC_OPTIONS,
@@ -1375,37 +1432,3 @@ class SimulationConfig(BaseModel):
         )
 
         return [profiles_section, vehicle_section, map_section, scenario_section, additional_section]
-
-    def _cosim_ui_fields(self, repo_root: Path) -> tuple[UiField, ...]:
-        cosim_scenarios = [
-            scenario
-            for scenario in discover_cosim_scenarios(repo_root)
-            if cosim_scenario_fits_map(scenario, self.map.prebuilt_map)
-        ]
-        return (
-            UiField(
-                path="cosim.cosim_scenario",
-                env_name="COSIM_SCENARIO",
-                label="Co-Simulation Scenario",
-                description=(
-                    "Scenario folder in scenarios/carla-sumo/. Its objects.json is spawned in CARLA; "
-                    "its scenario.sumocfg, if present, defines the SUMO traffic. "
-                    "Only the scenarios made for the selected map are listed."
-                ),
-                control="select",
-                options=("",) + tuple(cosim_scenarios),
-                empty_option_label="No scenario",
-            ),
-            UiField(
-                path="cosim.sumo_cfg",
-                env_name="SUMO_CFG",
-                label="SUMO Configuration",
-                description=(
-                    "Empty: the scenario's scenario.sumocfg, otherwise the standard traffic of the map. "
-                    "Select standard traffic of the coordinator image or enter a path in the container."
-                ),
-                control="select_or_text",
-                options=("",) + STANDARD_SUMO_CFGS,
-                empty_option_label="From scenario or map",
-            ),
-        )

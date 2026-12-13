@@ -35,12 +35,13 @@ CLIENT_TIMEOUT_SECONDS = 10.0
 
 # Background traffic. TRAFFIC (or --traffic) picks a level: (vehicles, walkers), spawned and
 # recycled around the ego as set above. Small maps can have fewer free spawn points than a level
-# asks for.
+# asks for. Every traffic participant costs the ROS bridge time in each tick: on the campus map,
+# about 60 participants still run in real time; dense runs at about 0.8 of real time.
 TRAFFIC_LEVELS = {
     "none": (0, 0),
     "light": (30, 10),
-    "medium": (60, 30),
-    "dense": (100, 60),
+    "medium": (45, 15),
+    "dense": (60, 30),
 }
 DEFAULT_TRAFFIC = "light"
 
@@ -832,7 +833,7 @@ def start_walker_controllers(world, walker_records, args, synchronous_master):
     if args.synch and synchronous_master:
         world.tick()
     else:
-        world.wait_for_tick()
+        wait_for_tick(world)
 
     speed_by_controller = {
         record["controller"]: record["speed"] for record in walker_records
@@ -866,6 +867,7 @@ def supervise_environment(
     vehicle_state = build_vehicle_state(world, vehicles, time.monotonic())
     next_status = time.monotonic()
     next_lights = time.monotonic()
+    ego_lights = None  # (ego id, light state) last applied by update_ego_lights
 
     while True:
         tick_once(world, args, synchronous_master)
@@ -876,7 +878,7 @@ def supervise_environment(
         now = time.monotonic()
         if now >= next_lights:
             next_lights = now + LIGHT_UPDATE_INTERVAL
-            update_ego_lights(world)
+            ego_lights = update_ego_lights(world, ego_lights)
         if now < next_status:
             continue
         next_status = now + STATUS_INTERVAL
@@ -980,28 +982,63 @@ def weather_light_state(weather):
     return int(lights)
 
 
-def update_ego_lights(world):
-    """Switch the ego's weather-dependent lights; brake lights, blinkers and high beam stay as they are."""
+def update_ego_lights(world, applied=None):
+    """Switch the ego's weather-dependent lights; brake lights, blinkers and high beam stay as they are.
+
+    Only acts when the weather's light state changes, or on a new ego. In between, anyone may
+    switch these lights by hand, e.g. manual control, and they stay as they were set. Returns the
+    (ego id, light state) applied, to pass back in as applied on the next call.
+    """
     ego = find_ego_vehicle(world)
     if ego is None:
-        return
+        return applied
+    target = (ego.id, weather_light_state(world.get_weather()))
+    if target == applied:
+        return applied
     managed = int(carla.VehicleLightState.Position | carla.VehicleLightState.LowBeam
                   | carla.VehicleLightState.Fog)
     try:
         current = int(ego.get_light_state())
-        wanted = (current & ~managed) | weather_light_state(world.get_weather())
+        wanted = (current & ~managed) | target[1]
         if wanted != current:
             ego.set_light_state(carla.VehicleLightState(wanted))
             logging.info("Ego lights set to %s", carla.VehicleLightState(wanted))
     except RuntimeError as error:
         logging.warning("Could not update the ego lights: %s", error)
+        return applied  # try again on the next call
+    return target
 
 
 def tick_once(world, args, synchronous_master):
     if args.synch and synchronous_master:
         world.tick()
     else:
-        world.wait_for_tick()
+        wait_for_tick(world)
+
+
+def wait_for_tick(world):
+    """Wait for the next tick of the client that ticks the world, however long it pauses.
+
+    A gated simulation time controller stops ticking while it waits for a slow gate member, for
+    up to its gate timeout (10 s by default, as long as the client timeout). While the server
+    still answers, such a pause is no error: a client that exits on it removes the traffic and
+    restores the weather in the middle of the run.
+    """
+    paused_since = None
+    while True:
+        try:
+            snapshot = world.wait_for_tick()
+        except RuntimeError as error:
+            if "time-out" not in str(error):
+                raise
+            world.get_settings()  # a request to the server: raises if it no longer answers
+            if paused_since is None:
+                paused_since = time.monotonic() - CLIENT_TIMEOUT_SECONDS
+                logging.warning("No tick for %.0f s: waiting for the next one", CLIENT_TIMEOUT_SECONDS)
+            continue
+        if paused_since is not None:
+            logging.info("Ticks again after a pause of %.1f s", time.monotonic() - paused_since)
+        return snapshot
 
 
 def live_actor_ids(world, actor_ids):

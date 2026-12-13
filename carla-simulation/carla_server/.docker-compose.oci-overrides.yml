@@ -18,7 +18,12 @@ services:
       service: gpu-x11-service
     environment:
       CARLA_START_TIME: ${CARLA_START_TIME:--1}  # Unix time the simulation clock starts at, -1: server start (V2X needs Unix time)
-    image: ghcr.io/openads-project/carla-simulator:server_v1.0.0-1.0.0  # full package instead of server-slim: also cooks Town01_Opt-Town07_Opt
+      # CARLA publishes with Zenoh's default congestion control `drop`: a message that finds the
+      # transmission queue full is dropped, also on a reliable topic. CARLA_CONGESTION_CONTROL=block
+      # makes every CARLA publisher wait instead, so that a gated run gets every camera frame.
+      ZENOH_CONFIG_OVERRIDE: >-
+        connect/endpoints=["tcp/zenoh-router:7447"]
+        ;qos/publication=[{key_exprs:["**"],config:{congestion_control:"${CARLA_CONGESTION_CONTROL:-drop}"}}]
     command:
       - /bin/bash
       - -ic

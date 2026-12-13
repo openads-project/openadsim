@@ -1,0 +1,32 @@
+# Remote compose file with overrides defined here can be rendered by
+# `openadstack/openadstack/utils/scripts/render_compose_sources.py --root-dir utils`
+
+include:
+  - oci://ghcr.io/openads-project/simulation_data_recorder/compose:dev  # TODO(release): compose:v0.1.0
+
+services:
+
+  # opt-in: profile dataset-recording, with any simulator. Records from its start until it is stopped; the
+  # bag is closed within stop_grace_period, so `docker compose down` must not be given a shorter -t.
+  simulation-data-recorder:
+    profiles:
+      - dataset-recording
+    extends:
+      file: ../../openadstack/openadstack/utils/compose/docker-compose.template.yml
+      service: ros2-service
+    image: ghcr.io/openads-project/simulation_data_recorder:latest_dev_ci  # TODO(release): drop, the release compose pins the image
+    environment:
+      # stored with the bag (metadata_env in params.yml)
+      COMPOSE_PROFILES: ${COMPOSE_PROFILES:-}
+      VEHICLE: ${VEHICLE:-}
+      SENSORS: ${SENSORS:-}
+      MAP: ${MAP:-}
+      SPAWN_POINT: ${SPAWN_POINT:-}
+      SCENARIO_FILE: ${SCENARIO_FILE:-}
+      TRAFFIC: ${TRAFFIC:-}
+      WEATHER: ${WEATHER:-}
+      SIM_TIME_MODE: ${SIM_TIME_MODE:-}
+    volumes:
+      - ./params.yml:/docker-ros/ws/install/simulation_data_recorder/share/simulation_data_recorder/config/params.yml
+      - ../../${DATA_DIRECTORY:-utils/simulation_data_recorder/output}:/output
+    stop_grace_period: 40s  # the launch file's stop_timeout (30 s) plus margin

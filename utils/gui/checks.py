@@ -14,6 +14,7 @@ from models import (
     PlanningProfile,
     PREBUILT_MAP_DEFAULTS,
     RESTRICTED_PREBUILT_MAPS,
+    SimTimeMode,
     SimulationProfile,
     TestingProfile,
     SimulationConfig,
@@ -480,54 +481,9 @@ def validate_config(config: SimulationConfig, repo_root: Optional[Path] = None) 
             )
         )
 
+    _validate_timing(config, result, repo_root)
+
     return result
-
-
-def _validate_cosim(config: SimulationConfig, result: ValidationResult, repo_root: Optional[Path]):
-    scenario = config.cosim.cosim_scenario.strip()
-
-    sumo_cfg = config.cosim.sumo_cfg.strip()
-    if sumo_cfg and not sumo_cfg.endswith(".sumocfg"):
-        result.errors.append(
-            ValidationIssue(
-                path="cosim.sumo_cfg",
-                message=(
-                    f"SUMO_CFG must be a .sumocfg path in the coordinator container, got '{sumo_cfg}'; "
-                    "leave it empty for the scenario's or the map's traffic"
-                ),
-            )
-        )
-
-    if scenario and repo_root is not None:
-        scenario_dir = repo_root / "scenarios" / "carla-sumo" / scenario
-        if not (scenario_dir / "objects.json").is_file():
-            result.errors.append(
-                ValidationIssue(
-                    path="cosim.cosim_scenario",
-                    message=f"COSIM_SCENARIO has no objects.json: {scenario_dir}",
-                )
-            )
-
-    if not cosim_scenario_fits_map(scenario, config.map.prebuilt_map):
-        expected_map = PREBUILT_MAP_DEFAULTS[COSIM_SCENARIO_MAPS[scenario]].map_name
-        result.errors.append(
-            ValidationIssue(
-                path="cosim.cosim_scenario",
-                message=f"COSIM_SCENARIO={scenario} is made for MAP={expected_map}",
-            )
-        )
-
-    if config.map.prebuilt_map not in LANELET_PREBUILT_MAPS and not config.map.uses_custom_lanelet:
-        result.warnings.append(
-            ValidationIssue(
-                path="map.prebuilt_map",
-                message=(
-                    f"No Lanelet2 map for MAP={config.map.export_map()}; planning will not work "
-                    "unless CUSTOM_LANELET is set"
-                ),
-                level="warning",
-            )
-        )
 
 
 def validate_env_file(filepath: Path, repo_root: Optional[Path] = None) -> EnvValidationResult:

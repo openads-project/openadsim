@@ -24,18 +24,21 @@ All variables below can be set through the Configuration GUI or manually in `.en
 | `VEHICLE` | Vehicle profile for sensor frames (URDF), parameters, and controller tuning. Mostly relevant for CARLA. | `karl`, `shuttle` |
 | `SENSORS` | Comma-separated list of CARLA sensor layout files to be used when spawning objects. SUMO does not use sensor layouts. | `global-sensors.json,karl-minimal.json`,`rita-minimal.json` |
 | `MAP` | Selected prebuilt map. Leave empty when using custom OpenDRIVE mode. | CARLA: `aldenhoven`, `campus`, `Town10HD_Opt`; SUMO: `campus` |
-| `SPAWN_POINT` | Ego spawn point, given as `x,y,z,heading` in simulation map coordinates, or as `lat,lon,altitude,heading` when suffixed with `wgs84`. Required for prebuilt maps. | `50.787510,6.045938,260.0,90.0,wgs84`, `-1.0,-154.0,1.0,238.0` |
+| `SPAWN_POINT` | Ego spawn point, given as `x,y,z,heading` in simulation map coordinates, or as `lat,lon,altitude,heading` when suffixed with `wgs84`. CARLA: leave empty for a random spawn point. SUMO: required. | `50.787510,6.045938,260.0,90.0,wgs84`, `-1.0,-154.0,1.0,238.0` |
 | `CUSTOM_OPENDRIVE` | Custom *OpenDRIVE* (`.xodr`) map for CARLA standalone map mode. Not supported for SUMO. | `custom.xodr` |
 | `CUSTOM_LANELET` | Matching Lanelet2 `.osm` map for route planning and map server. Required with custom OpenDRIVE. | `custom.osm` |
 | `ORIGIN_LAT` | GPS origin latitude for a custom Lanelet2 map frame. Set together with `ORIGIN_LON` or leave both empty. | `50.782329` |
 | `ORIGIN_LON` | GPS origin longitude for a custom Lanelet2 map frame. Set together with `ORIGIN_LAT` or leave both empty. | `6.070377` |
 | `LANELET_RELOAD` | `true` derives the Lanelet2 map from the simulation map; `false` uses `CUSTOM_LANELET`. Set automatically by the Configuration GUI. | `true`, `false` |
 | `SCENARIO_FILE` | *OpenSCENARIO* file executed directly using the CARLA scenario runner within the `automated-testing` profile. The Configuration GUI filters available scenarios for the selected map and can validate/import custom scenario bundles. For sequential runs of multiple scenarios, use the [multi-scenario execution script](./example-scenario-execution.md#execute-multiple-scenarios). | `scenarios/scenario-generator/campus_following.xosc` |
-| `TRAFFIC` | CARLA background traffic, spawned by `carla-client` as part of the `environment` profile: `none`, `light` (default, 30 vehicles and 10 walkers), `medium` (60 and 30) or `dense` (100 and 60). Vehicles and walkers spawn around the ego vehicle, 70% within 200 m, and respawn near it once they are more than 500 m away. The traffic runs alongside a scenario. | `none`, `light`, `medium`, `dense` |
+| `TRAFFIC` | CARLA background traffic, spawned by `carla-client` as part of the `environment` profile: `none`, `light` (default, 30 vehicles and 10 walkers), `medium` (45 and 15) or `dense` (60 and 30). Vehicles and walkers spawn around the ego vehicle, none closer than 100 m, 70% within 200 m, and respawn near it once they are more than 500 m away. The traffic runs alongside a scenario. Every vehicle and walker costs the ROS bridge time in each simulation step, so `dense` can fall below real time (about 0.8 on the campus map). | `none`, `light`, `medium`, `dense` |
 | `WEATHER` | CARLA weather, applied by `carla-client` as part of the `environment` profile. `MapDefault` (default) leaves the map's weather alone. `Cycle` runs a day/night cycle with passing storms. A fixed weather is `OpenADSAfternoon` or a [CARLA weather preset](https://carla.readthedocs.io/en/latest/python_api/#carlaweatherparameters). A scenario that sets its own weather (`EnvironmentAction`) overrides `WEATHER` when it starts; `Cycle` then pauses until the next map load. | `MapDefault`, `Cycle`, `OpenADSAfternoon`, `ClearNoon`, `WetCloudySunset` |
 | `USE_SIM_TIME` | Enables ROS simulated time across the stack. Must stay `true` in this setup. | `true` |
 | `CARLA_START_TIME` | Unix time in seconds that the CARLA simulation clock starts at, passed to the server as `-carla-start-time`. `-1` (default) starts it at the time the server starts, `0` at zero. The clock drives `/clock` and all ROS message stamps. V2X messages (CAM, CPM) need unix time, so should be kept non-zero for this use-case. | `-1`, `0`, `1767225600` |
 | `ROS_TRACING` | Enables ROS 2 tracing for supported services. | `false`, `true` |
+| `SIM_TIME_MODE` | Mode of the opt-in time control by [simulation_time_controller](https://github.com/openads-project/simulation_time_controller/blob/main/simulation_time_controller/README.md), which the `carla-time-control` or `sumo-time-control` profile starts; without one of them it has no effect. `realtime` (also when empty): fixed real-time factor, the system under test gets no extra time. `gated`: every step waits for the gate participants. `fast`: as fast as possible. | empty, `realtime`, `gated`, `fast` |
+| `CARLA_BRIDGE_PASSIVE` | `true` lets simulation_time_controller tick CARLA alone; required together with the `carla-time-control` profile. Set by the Configuration GUI and `scenario-execution.py`. | `false`, `true` |
+| `CARLA_CONGESTION_CONTROL` | What CARLA's ROS 2 publishers do when their Zenoh queue to the router is full. `drop` (default, also when empty): the message is lost, also on a reliable topic, and CARLA does not wait. `block`: the publisher waits until the message is sent, so that a step takes longer instead. Set `block` with `SIM_TIME_MODE=gated`: otherwise a gated run can miss camera frames, and the controller then waits for them until its gate timeout. With `block`, the Zenoh router disconnects a subscriber that reads none of CARLA's messages for 5 s. | `drop`, `block` |
 
 ## Service Profiles
 
@@ -52,6 +55,10 @@ All variables below can be set through the Configuration GUI or manually in `.en
 CARLA uses one profile from both the Environment and Testing groups. Their defaults are `environment` and `manual-testing`. SUMO uses neither group.
 
 Add `bag-recording` when ROS bag capture is required.
+
+Add `carla-time-control` (with `carla`) or `sumo-time-control` (with `sumo`) to let [simulation_time_controller](https://github.com/openads-project/simulation_time_controller) control the simulation time; `SIM_TIME_MODE` selects the mode. The real-time factor (`auto` or 0.25 to 1.0), the gate members of `gated` (`gate_topics`, `gate_participants`, `name@P` for members that publish every P sim seconds), the timeouts and the duration are set in `carla-simulation/simulation_time_controller/params.yml` (`sumo-simulation/simulation_time_controller/params.yml` for SUMO). With `carla-time-control`, also set `CARLA_BRIDGE_PASSIVE=true`. The Configuration GUI and `scenario-execution.py` set the profile and `CARLA_BRIDGE_PASSIVE` together.
+
+Add `dataset-recording` to record a dataset with [simulation_data_recorder](https://github.com/openads-project/simulation_data_recorder), with any simulator. It records the topics of `utils/simulation_data_recorder/params.yml` together with the run's configuration variables. For complete data, use it with `SIM_TIME_MODE=gated` (with CARLA also `CARLA_CONGESTION_CONTROL=block`) and add the topics you want to gate to `gate_topics` of the controller. The dataset goes to `output/dataset/` next to its Compose file, or to the run directory (`DATA_DIRECTORY`) under `scenario-execution.py`. An existing `dataset/` is not overwritten, so the recorder then exits with an error.
 
 ## Service Overview
 
@@ -99,6 +106,8 @@ OpenADStack services, their roles, and interfaces are documented in the [OpenADS
 | `monitoring.rviz-carla` | `carla` | RViz visualization with the CARLA display configuration |
 | `monitoring.rviz-sumo` | `sumo` | RViz visualization with the SUMO display configuration |
 | `monitoring.bag-recorder` | `bag-recording` | Optionally records ROS bags after the route topic becomes available |
+| `simulation-data-recorder` | `dataset-recording` | Records a dataset ([simulation_data_recorder](https://github.com/openads-project/simulation_data_recorder)); `dataset/` goes to `output/` next to its Compose file, or to the run directory under `scenario-execution.py` |
+| `carla.simulation-time-controller`, `sumo.simulation-time-controller` | `carla-time-control`, `sumo-time-control` | Tick master in the mode `SIM_TIME_MODE` ([simulation_time_controller](https://github.com/openads-project/simulation_time_controller)); `clock_summary.json` goes to `output/` next to its Compose file, or to the run directory under `scenario-execution.py` |
 | `gui` | `gui` | Web-based Configuration GUI on port 8501 |
 
 </details>
