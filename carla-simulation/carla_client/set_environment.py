@@ -833,7 +833,7 @@ def start_walker_controllers(world, walker_records, args, synchronous_master):
     if args.synch and synchronous_master:
         world.tick()
     else:
-        world.wait_for_tick()
+        wait_for_tick(world)
 
     speed_by_controller = {
         record["controller"]: record["speed"] for record in walker_records
@@ -1013,7 +1013,32 @@ def tick_once(world, args, synchronous_master):
     if args.synch and synchronous_master:
         world.tick()
     else:
-        world.wait_for_tick()
+        wait_for_tick(world)
+
+
+def wait_for_tick(world):
+    """Wait for the next tick of the client that ticks the world, however long it pauses.
+
+    A gated simulation time controller stops ticking while it waits for a slow gate member, for
+    up to its gate timeout (10 s by default, as long as the client timeout). While the server
+    still answers, such a pause is no error: a client that exits on it removes the traffic and
+    restores the weather in the middle of the run.
+    """
+    paused_since = None
+    while True:
+        try:
+            snapshot = world.wait_for_tick()
+        except RuntimeError as error:
+            if "time-out" not in str(error):
+                raise
+            world.get_settings()  # a request to the server: raises if it no longer answers
+            if paused_since is None:
+                paused_since = time.monotonic() - CLIENT_TIMEOUT_SECONDS
+                logging.warning("No tick for %.0f s: waiting for the next one", CLIENT_TIMEOUT_SECONDS)
+            continue
+        if paused_since is not None:
+            logging.info("Ticks again after a pause of %.1f s", time.monotonic() - paused_since)
+        return snapshot
 
 
 def live_actor_ids(world, actor_ids):

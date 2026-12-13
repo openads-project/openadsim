@@ -1,0 +1,32 @@
+# CARLA alone with the karl-all rig, gated, 60 sim seconds per run: 2 weathers x 2 repetitions = 4 runs.
+#   utils/campaign-runner/campaign.py run utils/campaigns/examples/carla-recording.yml
+campaign: carla-recording-example
+
+base:
+  env:                                      # over the checkout's .env
+    COMPOSE_PROFILES: carla,carla-time-control,environment,no-perception,planning,dataset-recording
+    SIM_TIME_MODE: gated
+    CARLA_CONGESTION_CONTROL: block         # CARLA waits instead of dropping a camera frame
+    SENSORS: global-sensors.json,karl-all.json
+  params:                                   # merged into a copy of the file, mounted instead of it
+    carla-simulation/simulation_time_controller/params.yml:
+      stop_after_sim_s: 60.0
+      # the stack's members plus the recorded cameras and object list, so that every step is recorded
+      gate_topics: "/localization/ego_state_estimation/ego_data,
+        /understanding/lanelet2_object_list_prediction/object_list@0.1,
+        /carla/ego_vehicle/karl_rack_cameras/*/image/compressed,
+        /simulation/object_list"
+
+end:
+  wall_timeout_s: 1800                      # from `up` to the controller's clock_summary.json
+
+accept:
+  require: [ended_normally, no_gate_timeouts, all_joined]
+
+axes:
+  weather:
+    noon: {env: {WEATHER: ClearNoon}}
+    sunset: {env: {WEATHER: WetCloudySunset}}
+  repetition: [1, 2]
+
+# without a matrix: every combination (noon__1, noon__2, sunset__1, sunset__2)
