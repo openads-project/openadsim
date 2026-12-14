@@ -6,10 +6,10 @@ services:
   # charts centrally maintained in https://github.com/openads-project/openads-helm/tree/main/charts
   zenoh-router:
     chart: oci://ghcr.io/openads-project/openads-helm/zenoh-router
-    version: 0.2.13
+    version: 0.2.13-2
   triton-server:
     chart: oci://ghcr.io/openads-project/openads-helm/triton-server
-    version: "26.05"
+    version: 26.07
   # nested charts in https://github.com/openads-project/carla-simulator/tree/main/deployment/helm
   carla-server:
     chart: oci://ghcr.io/openads-project/carla-simulator/helm/carla-server
