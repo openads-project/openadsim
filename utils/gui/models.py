@@ -64,6 +64,7 @@ class PlanningProfile(str, Enum):
 
 
 GLOBAL_SENSOR_FILE = "global-sensors.json"
+DEFAULT_SCENARIO_FILE = "scenarios/agentic/campus_clockwise.xosc"
 
 # WEATHER of carla-client (carla-simulation/carla_client/set_environment.py): the map's weather
 # left untouched (default), the day/night cycle, OpenADSim's own fixed weather, or a CARLA preset.
@@ -403,7 +404,7 @@ class MapConfig(BaseModel):
 
 
 class ScenarioConfig(BaseModel):
-    scenario_file: str = ""
+    scenario_file: str = DEFAULT_SCENARIO_FILE
     traffic: str = TRAFFIC_LIGHT
     weather: str = WEATHER_MAP_DEFAULT
 
@@ -758,7 +759,10 @@ class SimulationConfig(BaseModel):
         )
 
         scenario = ScenarioConfig(
-            scenario_file=env_vars.get("SCENARIO_FILE", ""),
+            scenario_file=env_vars.get(
+                "SCENARIO_FILE",
+                DEFAULT_SCENARIO_FILE if prebuilt_map == PrebuiltMap.CAMPUS else "",
+            ),
             traffic=env_vars.get("TRAFFIC", TRAFFIC_LIGHT),
             weather=env_vars.get("WEATHER", WEATHER_MAP_DEFAULT),
         )

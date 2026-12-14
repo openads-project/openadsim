@@ -8270,7 +8270,14 @@
           <ConditionGroup>
             <Condition name="act_stop" delay="0" conditionEdge="rising">
               <ByValueCondition>
-                <SimulationTimeCondition value="102.121931" rule="greaterThan" />
+                <SimulationTimeCondition value="153.183" rule="greaterThan" />
+              </ByValueCondition>
+            </Condition>
+          </ConditionGroup>
+          <ConditionGroup>
+            <Condition name="EgoRouteDone" delay="0" conditionEdge="rising">
+              <ByValueCondition>
+                <StoryboardElementStateCondition storyboardElementType="event" storyboardElementRef="ego_vehicle_event" state="completeState" />
               </ByValueCondition>
             </Condition>
           </ConditionGroup>
@@ -8281,7 +8288,29 @@
       <ConditionGroup>
         <Condition name="storyboard_stop" delay="0" conditionEdge="rising">
           <ByValueCondition>
-            <SimulationTimeCondition value="102.121931" rule="greaterThan" />
+            <SimulationTimeCondition value="153.183" rule="greaterThan" />
+          </ByValueCondition>
+        </Condition>
+      </ConditionGroup>
+      <ConditionGroup>
+        <Condition name="criteria_RunningStopTest" delay="0.0" conditionEdge="rising">
+          <ByValueCondition>
+            <ParameterCondition parameterRef="" value="0" rule="lessThan" />
+          </ByValueCondition>
+        </Condition>
+        <Condition name="criteria_RunningRedLightTest" delay="0.0" conditionEdge="rising">
+          <ByValueCondition>
+            <ParameterCondition parameterRef="" value="0" rule="lessThan" />
+          </ByValueCondition>
+        </Condition>
+        <Condition name="criteria_CollisionTest" delay="0.0" conditionEdge="rising">
+          <ByValueCondition>
+            <ParameterCondition parameterRef="" value="0" rule="lessThan" />
+          </ByValueCondition>
+        </Condition>
+        <Condition name="criteria_DrivenDistanceTest" delay="0.0" conditionEdge="rising">
+          <ByValueCondition>
+            <ParameterCondition parameterRef="distance_success" value="354.3" rule="greaterThan" />
           </ByValueCondition>
         </Condition>
       </ConditionGroup>
