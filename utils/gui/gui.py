@@ -14,6 +14,7 @@ import streamlit as st
 from checks import validate_config
 from control import (
     docker_available,
+    get_teardown_commands,
     list_compose_containers,
     resolve_runtime_repo_root,
     run_process,
@@ -729,10 +730,7 @@ def _render_sidebar(config: SimulationConfig):
             return
 
         start_cmd = ["docker", "compose", "up", "-d"]
-        teardown_cmds = [
-            ["docker", "compose", "kill"],
-            ["docker", "compose", "rm", "--force"],
-        ]
+        teardown_cmds = get_teardown_commands(config.additional.record_bag)
 
         start_disabled = not sidebar_validation.is_valid
         if st.button("Start", type="primary", disabled=start_disabled, use_container_width=True):
