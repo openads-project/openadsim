@@ -1,0 +1,28 @@
+# Remote compose file with overrides defined here can be rendered by
+# `openadstack/openadstack/utils/scripts/render_compose_sources.py --root-dir sumo-simulation`
+
+include:
+  - oci://ghcr.io/openads-project/simulation_time_controller/compose:dev  # TODO(release): compose:v0.1.0
+
+services:
+
+  # opt-in: profile sumo-time-control (together with sumo). It steps SUMO as a
+  # TraCI client of sumo_interface (TraCI server enabled in ../sumo_interface/params.yml).
+  simulation-time-controller:
+    profiles:
+      - sumo-time-control
+    depends_on:
+      - sumo-interface
+    extends:
+      file: ../../openadstack/openadstack/utils/compose/docker-compose.template.yml
+      service: ros2-service
+    image: ghcr.io/openads-project/simulation_time_controller:latest_dev_ci  # TODO(release): drop, the release compose pins the image
+    environment:
+      NAMESPACE: /sumo
+      SIM_TIME_MODE: ${SIM_TIME_MODE:-realtime}
+      STATUS_TOPIC: /simulation/status
+      STEP_DONE_TOPIC: /simulation/step_done
+      TICK_TOPIC: /simulation/tick
+    volumes:
+      - ./params.yml:/docker-ros/ws/install/simulation_time_controller/share/simulation_time_controller/config/params.yml
+      - ../../${DATA_DIRECTORY:-sumo-simulation/simulation_time_controller/output}:/output

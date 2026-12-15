@@ -1,7 +1,11 @@
 excluded_profiles:
+  # TODO(release): include carla-time-control once simulation_time_controller is released: the chart
+  # version follows the image tag, and latest_dev_ci has no chart (add volume_policies /output: bind)
   - donotuse
   - gui
   - sumo
+  - carla-time-control
+  - sumo-time-control
 services:
   # charts centrally maintained in https://github.com/openads-project/openads-helm/tree/main/charts
   zenoh-router:
