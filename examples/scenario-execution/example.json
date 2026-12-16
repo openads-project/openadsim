@@ -15,8 +15,8 @@
   },
   "rules": [
     {
-      "name": "Campus map for scenario.generator scenarios",
-      "match": "^scenarios/scenario-generator/",
+      "name": "Campus map for agentic and scenario.generator scenarios",
+      "match": "^scenarios/(agentic|scenario-generator)/",
       "env": {
         "MAP": "campus",
         "CUSTOM_OPENDRIVE": "",
