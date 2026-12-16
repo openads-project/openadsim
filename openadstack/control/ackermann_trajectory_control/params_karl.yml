@@ -19,7 +19,7 @@
     selfsteergradient: 0.002656230515 # [s^2/m]
 
     # Other controller parameters
-    standstill_request_acceleration: -4.5 # [m/s^2]
+    standstill_request_acceleration: -0.5 # [m/s^2]
 
     # Control value constraints
     max_longitudinal_acceleration: 2.0 # [m/s^2]
