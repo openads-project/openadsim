@@ -10,7 +10,7 @@ services:
     profiles:
       - sumo
     depends_on:
-      - sumo-interface
+      - sumo.sumo-interface
     extends:
       file: ../../openadstack/openadstack/utils/compose/docker-compose.template.yml
       service: ros2-service

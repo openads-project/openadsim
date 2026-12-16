@@ -10,7 +10,7 @@ services:
     profiles:
       - sumo
     depends_on:
-      - sumo-interface
+      - sumo.sumo-interface
     restart: unless-stopped # requires incoming topic
     extends:
       file: ../../openadstack/openadstack/utils/compose/docker-compose.template.yml
