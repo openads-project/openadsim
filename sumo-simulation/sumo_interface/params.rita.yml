@@ -1,0 +1,212 @@
+/**/*:
+  ros__parameters:
+    # General simulation settings
+    headless_mode: false
+    realtime_factor: 1.0
+    sim_step: 0.01
+    start_unix_time_stamp: -1.0  # offset added to the SUMO time to obtain the ROS time; if negative, uses wall-clock time at simulation start (Unix time is required for ETSI ITS messages)
+    traci_server_port: 8813
+    traci_server_num_clients: 1  # only takes effect if the launch argument enable_traci_server is true
+
+    # Traffic behavior
+    sumo_time_to_teleport: -1.0  # -1 disables automatic jam teleportation
+    sumo_max_num_vehicles: 100   # maximum number of vehicles in the network at the same time, incl. ego and connected vehicles
+    sumo_rerouting_period: 0.0   # 0 = reroute only at vehicle departure (prevents cyclic batch rerouting)
+
+    # Simulation map configuration: set by the launch arguments map and map_directory
+
+    # ROS interface settings
+    objects_frequency: 10.0
+
+    # Ego vehicle settings
+    enable_ego_vehicle: true
+    ego_vehicle_id: "ego"
+    # ego_etsi_station_id: 1     # optional ETSI ITS station ID, defaults to a hash of ego_vehicle_id
+    ego_vehicle_type: "DEFAULT_VEHTYPE"
+    # Spawn pose (launch argument ego_spawn_pose):
+    #   XY:      "x,y,yaw", "x,y,z,yaw", "x,y,z,roll,pitch,yaw" (z/roll/pitch ignored)
+    #   WGS84:   "lat,lon,yaw,wgs84", "lat,lon,alt,yaw,wgs84", "lat,lon,alt,roll,pitch,yaw,wgs84"
+    #            (alt/roll/pitch ignored)
+    ego_vehicle_length: -1.0  # if negative, the SUMO default length of 5.0
+    ego_vehicle_width: -1.0   # if negative, the SUMO default width of 1.8
+    ego_vehicle_height: -1.0  # if negative, the SUMO default height of 1.5
+    ego_radius: 100.0         # if negative, all vehicles are considered
+
+    # Optional target frame settings
+    target_frame_id: ""
+    target_frame_origin_utm_x: 0.0
+    target_frame_origin_utm_y: 0.0
+    target_frame_origin_yaw: 0.0
+    target_frame_utm_zone: 0
+    target_frame_utm_northp: true
+    target_frame_fov_radius: -1.0  # if positive, publishes target-frame FoV object list within this radius
+
+    # ETSI ITS messages (CPM from object lists, CAM from ego data)
+    enable_etsi_its_messages: true  # requires the ROS time to be Unix time, see start_unix_time_stamp
+
+    # Object list sources of type 'rsu' and 'vehicle'
+    # publishing ~/<source-name>/object_list and ~/<source-name>/cpm
+    # (connected vehicles also ~/<source-name>/ego_data, ~/<source-name>/cam and ~/<source-name>/route).
+    visualize_object_list_sources: true  # draws the roadside units and all perception regions in the SUMO GUI
+    publish_perception_regions: true     # publishes the perception regions as polygons on ~/<source-name>/perception_region
+    connected_vehicle_routes:            # planned routes of the connected vehicles on ~/<source-name>/route, in sumo_map
+      enabled: true
+      frequency: 10.0                    # maximum frequency in Hz, at most objects_frequency
+      sampling_distance: 1.0             # distance between route elements in m
+      length_ahead: 300.0                # route length ahead of the vehicle in m
+      length_behind: 20.0                # route length behind the vehicle in m
+    # 'enable_etsi_its_messages', 'visualize_object_list_sources', 'publish_perception_regions' and
+    # 'connected_vehicle_routes.enabled' apply to all sources, unless set under object_list_source_params.<source-name>.
+    # Uncomment to apply:
+    object_list_sources: ["intersection", "srisu1", "srisu2", "srisu3", "srisu4", "roundabout", "srisu5", "srisu6", "srisu7", "srisu8",
+                          "vehicle1", "vehicle2", "vehicle3", "vehicle4", "vehicle5",
+                          "vehicle6", "vehicle7", "vehicle8", "vehicle9", "vehicle10"]
+    object_list_source_params:
+      # roadside units (type 'rsu')
+      intersection: # 'fused' object list of all intersection RSUs
+        type: rsu
+        etsi_station_id: 1000
+        visualize_object_list_sources: false
+        pose: {latitude: 50.7795586, longitude: 6.0506982, yaw: 0.0}  # frame 'intersection', axes along the UTM grid
+        perception_region_shape: {circular: {radius: 70.0}}
+      srisu1:  # intersection + (5.970, 14.620)
+        type: rsu
+        etsi_station_id: 1001
+        pose: {latitude: 50.77969204, longitude: 6.05077450, yaw: -122.040}
+        perception_region_shape:
+          polygonal:
+            polygon:
+              # Polygon nodes: bottom right, top right, top center right, top center left, top left, bottom left,
+              # bottom center left, bottom center right
+              x: [-14.437, 25.474, 14.893, 14.893, 25.474, -14.437, -0.447, -0.447]
+              y: [-36.705, -34.216, -2.832, 2.832, 36.705, 36.705, 2.832, -2.832]
+      srisu2:  # intersection + (5.490, -11.520)
+        type: rsu
+        etsi_station_id: 1002
+        pose: {latitude: 50.77945711, longitude: 6.05078248, yaw: 129.488}
+        perception_region_shape:
+          polygonal:
+            polygon:
+              x: [-14.437, 25.474, 14.893, 14.893, 25.474, -14.437, -0.447, -0.447]
+              y: [-36.705, -34.216, -2.832, 2.832, 36.705, 36.705, 2.832, -2.832]
+      srisu3:  # intersection + (-14.140, -11.950)
+        type: rsu
+        etsi_station_id: 1003
+        pose: {latitude: 50.77944621, longitude: 6.05050466, yaw: 48.701}
+        perception_region_shape:
+          polygonal:
+            polygon:
+              x: [-14.437, 25.474, 14.893, 14.893, 25.474, -14.437, -0.447, -0.447]
+              y: [-36.705, -34.216, -2.832, 2.832, 36.705, 36.705, 2.832, -2.832]
+      srisu4:  # intersection + (-16.770, 11.560)
+        type: rsu
+        etsi_station_id: 1004
+        pose: {latitude: 50.77965641, longitude: 6.05045411, yaw: -44.691}
+        perception_region_shape:
+          polygonal:
+            polygon:
+              x: [-14.437, 25.474, 14.893, 14.893, 25.474, -14.437, -0.447, -0.447]
+              y: [-36.705, -34.216, -2.832, 2.832, 36.705, 36.705, 2.832, -2.832]
+      roundabout: # 'fused' object list of all roundabout RSUs
+        type: rsu
+        etsi_station_id: 1010
+        visualize_object_list_sources: false
+        pose: {latitude: 50.787450, longitude: 6.050550, yaw: 0.0}  # frame 'roundabout', axes along the UTM grid
+        perception_region_shape: {circular: {radius: 70.0}}
+      srisu5:  # roundabout + (16.990, 13.680)
+        type: rsu
+        etsi_station_id: 1015
+        pose: {latitude: 50.78757895, longitude: 6.05078297, yaw: -140.948}
+        perception_region_shape:
+          polygonal:
+            polygon:
+              x: [-14.437, 25.474, 14.893, 14.893, 25.474, -14.437, -0.447, -0.447]
+              y: [-36.705, -34.216, -2.832, 2.832, 36.705, 36.705, 2.832, -2.832]
+      srisu6:  # roundabout + (10.330, -20.800)
+        type: rsu
+        etsi_station_id: 1016
+        pose: {latitude: 50.78726690, longitude: 6.05070812, yaw: 118.602}
+        perception_region_shape:
+          polygonal:
+            polygon:
+              x: [-14.437, 25.474, 14.893, 14.893, 25.474, -14.437, -0.447, -0.447]
+              y: [-36.705, -34.216, -2.832, 2.832, 36.705, 36.705, 2.832, -2.832]
+      srisu7:  # roundabout + (-17.130, -14.150)
+        type: rsu
+        etsi_station_id: 1017
+        pose: {latitude: 50.78731678, longitude: 6.05031531, yaw: 41.253}
+        perception_region_shape:
+          polygonal:
+            polygon:
+              x: [-14.437, 25.474, 14.893, 14.893, 25.474, -14.437, -0.447, -0.447]
+              y: [-36.705, -34.216, -2.832, 2.832, 36.705, 36.705, 2.832, -2.832]
+      srisu8:  # roundabout + (-12.880, 17.800)
+        type: rsu
+        etsi_station_id: 1018
+        pose: {latitude: 50.78760524, longitude: 6.05035745, yaw: -52.139}
+        perception_region_shape:
+          polygonal:
+            polygon:
+              x: [-14.437, 25.474, 14.893, 14.893, 25.474, -14.437, -0.447, -0.447]
+              y: [-36.705, -34.216, -2.832, 2.832, 36.705, 36.705, 2.832, -2.832]
+      # connected vehicles (type 'vehicle')
+      vehicle1:  # intersection, west arm, eastbound
+        type: vehicle
+        etsi_station_id: 2001
+        pose: {latitude: 50.7795824, longitude: 6.0498596, yaw: -11.3}
+        vehicle_type: "DEFAULT_VEHTYPE"
+        perception_region_shape: {circular: {radius: 75.0}}
+      vehicle2:  # intersection, south arm, northbound
+        type: vehicle
+        etsi_station_id: 2002
+        pose: {latitude: 50.7790199, longitude: 6.0507069, yaw: 87.3}
+        vehicle_type: "DEFAULT_VEHTYPE"
+        perception_region_shape: {circular: {radius: 75.0}}
+      vehicle3:  # between intersection and roundabout, northbound
+        type: vehicle
+        etsi_station_id: 2003
+        pose: {latitude: 50.7835238, longitude: 6.0507227, yaw: 83.3}
+        vehicle_type: "DEFAULT_VEHTYPE"
+        perception_region_shape: {circular: {radius: 75.0}}
+      vehicle4:  # roundabout, south arm, northbound
+        type: vehicle
+        etsi_station_id: 2004
+        pose: {latitude: 50.7869111, longitude: 6.0505713, yaw: 87.9}
+        vehicle_type: "DEFAULT_VEHTYPE"
+        perception_region_shape: {circular: {radius: 75.0}}
+      vehicle5:  # roundabout, north arm, southbound
+        type: vehicle
+        etsi_station_id: 2005
+        pose: {latitude: 50.7879889, longitude: 6.0504977, yaw: -92.2}
+        vehicle_type: "DEFAULT_VEHTYPE"
+        perception_region_shape: {circular: {radius: 75.0}}
+      vehicle6:  # intersection, east arm, westbound
+        type: vehicle
+        etsi_station_id: 2006
+        pose: {latitude: 50.7795731, longitude: 6.0513375, yaw: 179.4}
+        vehicle_type: "DEFAULT_VEHTYPE"
+        perception_region_shape: {circular: {radius: 75.0}}
+      vehicle7:  # intersection, north arm, southbound
+        type: vehicle
+        etsi_station_id: 2007
+        pose: {latitude: 50.7801016, longitude: 6.0506513, yaw: -92.4}
+        vehicle_type: "DEFAULT_VEHTYPE"
+        perception_region_shape: {circular: {radius: 75.0}}
+      vehicle8:  # between roundabout and intersection, southbound
+        type: vehicle
+        etsi_station_id: 2008
+        pose: {latitude: 50.7839852, longitude: 6.0506823, yaw: -96.2}
+        vehicle_type: "DEFAULT_VEHTYPE"
+        perception_region_shape: {circular: {radius: 75.0}}
+      vehicle9:  # roundabout, east arm, westbound
+        type: vehicle
+        etsi_station_id: 2009
+        pose: {latitude: 50.7872951, longitude: 6.0513664, yaw: 152.6}
+        vehicle_type: "DEFAULT_VEHTYPE"
+        perception_region_shape: {circular: {radius: 75.0}}
+      vehicle10:  # roundabout, west arm, eastbound
+        type: vehicle
+        etsi_station_id: 2010
+        pose: {latitude: 50.7876100, longitude: 6.0497363, yaw: -19.9}
+        vehicle_type: "DEFAULT_VEHTYPE"
+        perception_region_shape: {circular: {radius: 75.0}}
