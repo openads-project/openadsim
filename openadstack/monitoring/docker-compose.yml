@@ -19,6 +19,7 @@ services:
   monitoring.rviz-carla:
     profiles:
       - carla
+    image: ghcr.io/openads-project/monitoring:latest_plan-route-panel_ci
     extends:
       service: template.monitoring.rviz
     volumes:
