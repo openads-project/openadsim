@@ -4,31 +4,33 @@
     headless_mode: false
     realtime_factor: 1.0
     sim_step: 0.01
-    enable_traci_server: false
+    start_unix_time_stamp: -1.0  # offset added to the SUMO time to obtain the ROS time; if negative, uses wall-clock time at simulation start (Unix time is required for ETSI ITS messages)
     traci_server_port: 8813
-    traci_server_num_clients: 0
+    traci_server_num_clients: 1  # only takes effect if the launch argument enable_traci_server is true
+
     # Traffic behavior
     sumo_time_to_teleport: -1.0  # -1 disables automatic jam teleportation
-    sumo_max_num_vehicles: 100   # maximum number of vehicles simultaneously loaded by SUMO
+    sumo_max_num_vehicles: 100   # maximum number of vehicles in the network at the same time, incl. ego and connected vehicles
     sumo_rerouting_period: 0.0   # 0 = reroute only at vehicle departure (prevents cyclic batch rerouting)
 
-    # ROS Interface settings
+    # Simulation map configuration: set by the launch arguments map and map_directory
+
+    # ROS interface settings
     objects_frequency: 10.0
 
-    # ego_vehicle settings
+    # Ego vehicle settings
     enable_ego_vehicle: true
     ego_vehicle_id: "ego"
+    # ego_etsi_station_id: 1     # optional ETSI ITS station ID, defaults to a hash of ego_vehicle_id
     ego_vehicle_type: "DEFAULT_VEHTYPE"
-    # Spawn pose:
-    #   XY: "x,y,yaw", "x,y,z,yaw", "x,y,z,roll,pitch,yaw" (z/roll/pitch ignored)
+    # Spawn pose (launch argument ego_spawn_pose):
+    #   XY:      "x,y,yaw", "x,y,z,yaw", "x,y,z,roll,pitch,yaw" (z/roll/pitch ignored)
     #   WGS84:   "lat,lon,yaw,wgs84", "lat,lon,alt,yaw,wgs84", "lat,lon,alt,roll,pitch,yaw,wgs84"
     #            (alt/roll/pitch ignored)
-    ego_wheelbase: 2.7
-    ego_vehicle_length: -1.0    # if negative takes sumo default length of 5.0
-    ego_vehicle_width: -1.0     # if negative takes sumo default width of 1.8
-    ego_vehicle_height: -1.0    # if negative takes sumo default height of 1.5
-    ego_radius: 100.0            # if negative, all vehicles are considered
-    ego_collision_margin: 0.25   # safety padding (m) added around ego for collision stop
+    ego_vehicle_length: -1.0  # if negative, the SUMO default length of 5.0
+    ego_vehicle_width: -1.0   # if negative, the SUMO default width of 1.8
+    ego_vehicle_height: -1.0  # if negative, the SUMO default height of 1.5
+    ego_radius: 100.0         # if negative, all vehicles are considered
 
     # Optional target frame settings
     target_frame_id: ""
@@ -38,3 +40,47 @@
     target_frame_utm_zone: 0
     target_frame_utm_northp: true
     target_frame_fov_radius: -1.0  # if positive, publishes target-frame FoV object list within this radius
+
+    # ETSI ITS messages (CPM from object lists, CAM from ego data)
+    enable_etsi_its_messages: true  # requires the ROS time to be Unix time, see start_unix_time_stamp
+
+    # Object list sources of type 'rsu' and 'vehicle'
+    # publishing ~/<source-name>/object_list and ~/<source-name>/cpm
+    # (connected vehicles also ~/<source-name>/ego_data, ~/<source-name>/cam and ~/<source-name>/route).
+    visualize_object_list_sources: true  # draws the roadside units and all perception regions in the SUMO GUI
+    publish_perception_regions: false    # publishes the perception regions as polygons on ~/<source-name>/perception_region
+    connected_vehicle_routes:            # planned routes of the connected vehicles on ~/<source-name>/route, in sumo_map
+      enabled: true
+      frequency: 10.0                    # maximum frequency in Hz, at most objects_frequency
+      sampling_distance: 1.0             # distance between route elements in m
+      length_ahead: 300.0                # route length ahead of the vehicle in m
+      length_behind: 20.0                # route length behind the vehicle in m
+    # 'enable_etsi_its_messages', 'visualize_object_list_sources', 'publish_perception_regions' and
+    # 'connected_vehicle_routes.enabled' apply to all sources, unless set under object_list_source_params.<source-name>.
+    # Uncomment to apply:
+    # object_list_sources: ["rsu1", "connected1"]
+    # object_list_source_params:
+    #   rsu1:
+    #     type: rsu
+    #     pose:                                  # origin and orientation of the source frame
+    #       latitude: 50.779551                  # WGS84 position in deg ...
+    #       longitude: 6.050371
+    #       yaw: 90.0                            # direction of the x axis in deg, counter-clockwise from east (0 = east, 90 = north), default 0
+    #     etsi_station_id: 101                   # optional ETSI ITS station ID, defaults to a hash of the source name
+    #     publish_perception_regions: false      # optional, overrides the parameter of the same name for this source
+    #     perception_region_shape:               # in the source frame: either polygonal (3 or more points, x forward, y left) ...
+    #       polygonal:
+    #         polygon:
+    #           x: [0.0, 60.0, 60.0, 0.0]
+    #           y: [-10.0, -40.0, 40.0, 10.0]
+
+    #   connected1:
+    #     type: vehicle                          # spawned at pose and driven by SUMO on random routes
+    #     pose:
+    #       x: 978.8                             # ... or position in the SUMO map frame in m
+    #       y: 458.0
+    #       yaw: -8.0
+    #     vehicle_type: "DEFAULT_VEHTYPE"        # SUMO vehicle type
+    #     perception_region_shape:               # ... or circular
+    #       circular:
+    #         radius: 50.0

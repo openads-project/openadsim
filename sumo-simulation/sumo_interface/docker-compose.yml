@@ -6,7 +6,7 @@ services:
     extends:
       file: ../../openadstack/openadstack/utils/compose/docker-compose.template.yml
       service: ros2-gpu-x11-service
-    image: ghcr.io/openads-project/sumo_interface:v1.1.1
+    image: ghcr.io/openads-project/sumo_interface:v2.1.1
     ports:
       - 8813:8813
     environment:
@@ -17,17 +17,21 @@ services:
       SPAWN_POINT: ${SPAWN_POINT}
       # inputs
       CONTROLS_TOPIC: /control/ackermann_trajectory_control/controls
+      CONTROLS_MANUAL_TOPIC: ~/ego_vehicle/controls_manual
+      MANUAL_CONTROL_OVERRIDE_TOPIC: ~/ego_vehicle/manual_control_override # also used by sumo_control_active_bridge
       # outputs
-      EGO_DATA_TOPIC: ~/ego_data
+      EGO_DATA_TOPIC: ~/ego_vehicle/ego_data
       GLOBAL_OBJECT_LIST_TOPIC: ~/global_object_list
       MAP_INFO_TOPIC: ~/map_info
-      OBJECT_LIST_TOPIC: ~/object_list
-      GNSS_TOPIC: ~/gnss
+      OBJECT_LIST_TOPIC: ~/ego_vehicle/object_list
+      GNSS_TOPIC: ~/ego_vehicle/gnss
+      CPM_TOPIC: ~/ego_vehicle/cpm
+      CAM_TOPIC: ~/ego_vehicle/cam
     command:
       - /bin/bash
       - -ic
       - |
-        ros2 launch sumo_interface sumo_interface.launch.py \
+        ros2 launch sumo_interface sumo_interface_launch.py \
           namespace:=$${NAMESPACE} \
           manual_control_enabled:=$${MANUAL_CONTROL_ENABLED} \
           map:=$${MAP} \
@@ -37,6 +41,10 @@ services:
           global_object_list_topic:=$${GLOBAL_OBJECT_LIST_TOPIC} \
           object_list_topic:=$${OBJECT_LIST_TOPIC} \
           map_info_topic:=$${MAP_INFO_TOPIC} \
-          gnss_topic:=$${GNSS_TOPIC}
+          gnss_topic:=$${GNSS_TOPIC} \
+          cpm_topic:=$${CPM_TOPIC} \
+          cam_topic:=$${CAM_TOPIC} \
+          controls_manual_topic:=$${CONTROLS_MANUAL_TOPIC} \
+          manual_control_override_topic:=$${MANUAL_CONTROL_OVERRIDE_TOPIC}
     volumes:
       - ./params.yml:/docker-ros/ws/install/sumo_interface/share/sumo_interface/config/params.yml

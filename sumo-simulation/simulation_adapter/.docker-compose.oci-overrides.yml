@@ -16,9 +16,9 @@ services:
       service: ros2-service
     environment:
       NAMESPACE: /sumo
-      INPUT_EGO_DATA_TOPIC: /sumo/sumo_interface/ego_data
+      INPUT_EGO_DATA_TOPIC: /sumo/sumo_interface/ego_vehicle/ego_data
       INPUT_MAP_INFO_TOPIC: /sumo/sumo_interface/map_info
-      INPUT_OBJECT_LIST_TOPIC: /sumo/sumo_interface/object_list
+      INPUT_OBJECT_LIST_TOPIC: /sumo/sumo_interface/ego_vehicle/object_list
       INPUT_TRAJECTORY_TOPIC: /planning/trajectory_optimization/trajectory
       OUTPUT_EGO_DATA_TOPIC: /localization/ego_state_estimation/ego_data
       OUTPUT_EGO_IMU_TOPIC: /simulation/imu

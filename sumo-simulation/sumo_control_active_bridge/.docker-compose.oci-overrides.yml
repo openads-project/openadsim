@@ -20,7 +20,7 @@ services:
       NAME: sumo_control_active_bridge
     command: >
       ros2 run topic_tools transform
-        /sumo/manual_control_override
+        /sumo/sumo_interface/ego_vehicle/manual_control_override
         /control/active
         std_msgs/Bool
         "std_msgs.msg.Bool(data=not m.data)"

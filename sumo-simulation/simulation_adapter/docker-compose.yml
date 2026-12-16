@@ -24,9 +24,9 @@ services:
       # INPUT_MAP_INFO_TOPIC: ~/input_map_info
       INPUT_MAP_INFO_TOPIC: /sumo/sumo_interface/map_info
       # INPUT_EGO_DATA_TOPIC: ~/input_ego_data
-      INPUT_EGO_DATA_TOPIC: /sumo/sumo_interface/ego_data
+      INPUT_EGO_DATA_TOPIC: /sumo/sumo_interface/ego_vehicle/ego_data
       # INPUT_OBJECT_LIST_TOPIC: ~/input_object_list
-      INPUT_OBJECT_LIST_TOPIC: /sumo/sumo_interface/object_list
+      INPUT_OBJECT_LIST_TOPIC: /sumo/sumo_interface/ego_vehicle/object_list
       # INPUT_TRAJECTORY_TOPIC: ~/input_trajectory
       INPUT_TRAJECTORY_TOPIC: /planning/trajectory_optimization/trajectory
       # --- outputs ---
