@@ -42,7 +42,7 @@
     target_frame_fov_radius: -1.0  # if positive, publishes target-frame FoV object list within this radius
 
     # ETSI ITS messages (CPM from object lists, CAM from ego data)
-    enable_etsi_its_messages: true  # requires the ROS time to be Unix time, see start_unix_time_stamp
+    enable_etsi_its_messages: false  # requires the ROS time to be Unix time, see start_unix_time_stamp
 
     # Object list sources of type 'rsu' and 'vehicle'
     # publishing ~/<source-name>/object_list and ~/<source-name>/cpm
@@ -50,7 +50,7 @@
     visualize_object_list_sources: true  # draws the roadside units and all perception regions in the SUMO GUI
     publish_perception_regions: false    # publishes the perception regions as polygons on ~/<source-name>/perception_region
     connected_vehicle_routes:            # planned routes of the connected vehicles on ~/<source-name>/route, in sumo_map
-      enabled: true
+      enabled: false
       frequency: 10.0                    # maximum frequency in Hz, at most objects_frequency
       sampling_distance: 1.0             # distance between route elements in m
       length_ahead: 300.0                # route length ahead of the vehicle in m
