@@ -14,7 +14,7 @@ services:
     volumes:
       - ./params.yml:/params.yml
       - type: image
-        source: ghcr.io/openads-project/point_cloud_object_detection/model:v1.1.1-onnx-int8
+        source: ghcr.io/openads-project/point_cloud_object_detection/model:v1.1.1-onnx-fp16
         image:
           subpath: models
         target: /models
