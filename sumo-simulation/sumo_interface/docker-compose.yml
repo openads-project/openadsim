@@ -11,7 +11,7 @@ services:
       - sumo
     extends:
       file: ../../openadstack/openadstack/utils/compose/docker-compose.template.yml
-      service: ros2-gpu-x11-service
+      service: ros2-x11-service
     image: ghcr.io/openads-project/sumo_interface:v2.1.1
     environment:
       # --- name ------
