@@ -254,7 +254,7 @@ Visualization Manager:
         Durability Policy: Volatile
         History Policy: Keep Last
         Reliability Policy: Reliable
-        Value: /sumo/sumo_interface/gnss
+        Value: /sumo/sumo_interface/ego_vehicle/gnss
       Use Local Map:
         Meter per Pixel (Zoom 0): 4891.97021484375
         Origin CRS: EPSG:25832

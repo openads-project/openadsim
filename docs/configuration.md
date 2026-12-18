@@ -80,7 +80,7 @@ The following overview lists the Docker Compose services involved in OpenADSim a
 
 | Service | Profiles | Role |
 | ------- | -------- | ---- |
-| `sumo-interface` | `sumo` | Generates `EgoData`, `ObjectList`, and map information from SUMO |
+| `sumo.sumo-interface` | `sumo` | Generates `EgoData`, `ObjectList`, and map information from SUMO |
 | `sumo.simulation-adapter` | `sumo` | Transforms SUMO data and coordinate frames for OpenADStack; optional Lanelet2 map selection via `LANELET_RELOAD` |
 | `sumo-control-active-bridge` | `sumo` | Reports whether stack control is active on `/control/active` by inverting the manual override state |
 
