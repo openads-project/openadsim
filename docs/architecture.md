@@ -35,7 +35,7 @@ For scenario execution, support for ASAM standards such as *OpenSCENARIO* and *O
 
 | Backend | Version | Provided by |
 | ------- | ------- | ----------- |
-| CARLA | 1.0.0 (Unreal Engine 5.8) | [carla-simulator](https://github.com/openads-project/carla-simulator) `v1.0.0-1.0.1` |
+| CARLA | 1.0.0 (Unreal Engine 5.8) | [carla-simulator](https://github.com/openads-project/carla-simulator) `v1.0.0-1.0.2` |
 | SUMO | 1.28.0 | [sumo_interface](https://github.com/openads-project/sumo_interface) `v1.1.1` |
 
 All services run on ROS 2 Jazzy with `rmw_zenoh_cpp`.
