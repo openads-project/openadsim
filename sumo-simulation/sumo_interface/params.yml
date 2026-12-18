@@ -4,7 +4,7 @@
     headless_mode: false
     realtime_factor: 1.0
     sim_step: 0.01
-    start_unix_time_stamp: -1.0  # offset added to the SUMO time to obtain the ROS time; if negative, uses wall-clock time at simulation start (Unix time is required for ETSI ITS messages)
+    start_unix_time_stamp: 0.0  # offset added to the SUMO time to obtain the ROS time; if negative, uses wall-clock time at simulation start (Unix time is required for ETSI ITS messages)
     traci_server_port: 8813
     traci_server_num_clients: 1  # only takes effect if the launch argument enable_traci_server is true
 
