@@ -33,9 +33,9 @@ Demo scenarios are stored in [`scenarios`](https://github.com/openads-project/op
 | Scenario | Map | Content | Source |
 | --- | --- | --- | --- |
 | [`campus_clockwise.xosc`](https://github.com/openads-project/openadsim/blob/main/scenarios/agentic/README.md) | `campus` | 4.7 km drive with 17 challenges, including vehicles, cyclists, pedestrians, a roundabout, and a bus stop | AI agents |
-| `campus_following.xosc` | `campus` | Following a vehicle on a straight route | [scenario.generator](https://scenario.center/generator) |
-| `campus_intersecting_with_vehicle_from_left.xosc` | `campus` | Interaction with a vehicle approaching from the left | [scenario.generator](https://scenario.center/generator) |
-| `campus_merging_following_with_cyclist_from_right.xosc` | `campus` | Merging and following a cyclist approaching from the right | [scenario.generator](https://scenario.center/generator) |
+| `campus_following.xosc` | `campus` | Following a vehicle on a straight route | [`scenario.generator`](https://scenario.center/generator/) |
+| `campus_intersecting_with_vehicle_from_left.xosc` | `campus` | Interaction with a vehicle approaching from the left | [`scenario.generator`](https://scenario.center/generator/) |
+| `campus_merging_following_with_cyclist_from_right.xosc` | `campus` | Merging and following a cyclist approaching from the right | [`scenario.generator`](https://scenario.center/generator/) |
 | `campus_turning_left.xosc` | `campus` | Ego left-turn route | [simple-scenario](https://github.com/ika-rwth-aachen/simple-scenario) |
 | `atc_turn_left_intersecting_vehicle_from_left_turning_left.xosc` | `aldenhoven` | Left turn with an intersecting vehicle from the left | [simple-scenario](https://github.com/ika-rwth-aachen/simple-scenario) |
 | `synthetic_curve_cut_in.xosc` | Custom `synthetic_curve_cut_in.xodr` | Vehicle cut-in on a curved road | [simple-scenario](https://github.com/ika-rwth-aachen/simple-scenario) |

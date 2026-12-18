@@ -22,7 +22,7 @@ Requirements:
 
 - A Kubernetes cluster, e.g. [K3s](https://docs.k3s.io/quick-start), and `kubectl` with a context for it
 - GPU nodes with the NVIDIA Container Toolkit and a RuntimeClass `nvidia` for CARLA and the other GPU services; K3s creates it automatically, see [NVIDIA container runtime support](https://docs.k3s.io/advanced#nvidia-container-runtime-support)
-- `helm`, [`helmfile`](https://helmfile.readthedocs.io/) (CI uses v1.1.7) and the [`helm-diff`](https://github.com/databus23/helm-diff) plugin required by `helmfile apply` (`helmfile init` installs it)
+- `helm`, [`helmfile`](https://helmfile.readthedocs.io/) (CI uses v1.8.6) and the [`helm-diff`](https://github.com/databus23/helm-diff) plugin required by `helmfile apply` (`helmfile init` installs it)
 - Python 3
 
 All charts and images are public, so the cluster needs no pull secrets.

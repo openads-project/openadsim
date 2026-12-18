@@ -2,7 +2,7 @@
 # `openadstack/openadstack/utils/scripts/render_compose_sources.py --root-dir sumo-simulation`
 
 include:
-  - oci://ghcr.io/openads-project/monitoring/compose:v26.10.20
+  - oci://ghcr.io/openads-project/monitoring/compose:v26.12.8
 
 services:
 
@@ -10,7 +10,7 @@ services:
     profiles:
       - sumo
     depends_on:
-      - sumo-interface
+      - sumo.sumo-interface
     restart: unless-stopped # requires incoming topic
     extends:
       file: ../../openadstack/openadstack/utils/compose/docker-compose.template.yml
@@ -20,7 +20,7 @@ services:
       NAME: sumo_control_active_bridge
     command: >
       ros2 run topic_tools transform
-        /sumo/manual_control_override
+        /sumo/sumo_interface/ego_vehicle/manual_control_override
         /control/active
         std_msgs/Bool
         "std_msgs.msg.Bool(data=not m.data)"

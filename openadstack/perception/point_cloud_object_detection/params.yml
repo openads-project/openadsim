@@ -28,12 +28,15 @@
     # Runtime overrides for exported manifest defaults.
     # preprocessing.detection_area.z_min: -1.0
     # preprocessing.detection_area.z_max: 4.0
-    preprocessing.point_feature.value_threshold: 100.0 # should be set to appriximately the 99% percentile of the expected point_feature_field values in the input point cloud.
-                                       # car, bus, motorcycle, bicycle, utility, pedestrian, vru, micro, animal
-    postprocessing.nms.score_threshold: [0.3, 0.3, 0.3,        0.4,     0.3,     0.6,        0.4, 0.4,   0.3]
+    preprocessing.point_feature.value_threshold: 100.0 # approximately the 99% percentile of the CARLA intensity values
     # postprocessing.class_score_threshold: 0.0
-    postprocessing.nms.iou_threshold: 0.05
+    postprocessing.nms.score_mode: existence_quality
+    #                                    car,  bus,  motorcycle, bicycle, utility, pedestrian, vru,  micro, animal
+    postprocessing.nms.score_threshold: [0.65, 0.65, 0.60,       0.60,    0.70,    0.65,       0.65, 0.60,  0.30]
+    postprocessing.nms.iou_threshold: 0.2
     postprocessing.nms.max_num_objects: 256
+    postprocessing.merging.enabled: true
+    postprocessing.merging.score_threshold: 0.4
 
     # Rectangular no-detection zone in inference_frame
     preprocessing.no_detection_zone.enabled: true
@@ -50,7 +53,7 @@
     preprocessing.detection_area.center_x: 0.0
     preprocessing.detection_area.center_y: 0.0
 
-    preprocessing.detection_area.radius: 50.0
+    preprocessing.detection_area.radius: 120.0
     preprocessing.detection_area.bearing_deg: 0.0
     preprocessing.detection_area.fov_deg: 360.0
     preprocessing.detection_area.publish_polygon: true
@@ -62,13 +65,13 @@
     output.model_bounds.publish_polygon: true
 
     # Grid-map outputs
-    output.grid_maps.publish_density: true
-    output.grid_maps.publish_dynamic: true
-    output.grid_maps.publish_combined: true
+    output.grid_maps.publish_density: false
+    output.grid_maps.publish_dynamic: false
+    output.grid_maps.publish_combined: false
     output.grid_maps.publish_static: true
     output.grid_maps.zero_in_no_detection_zone: true
     output.grid_maps.zero_outside_detection_area: true
-    output.grid_maps.density_gain: 5.0
+    output.grid_maps.density_gain: 1.0
     output.grid_maps.dynamic_gain: 1.0
     output.grid_maps.combined_gain: 1.0
-    output.grid_maps.static_gain: 5.0
+    output.grid_maps.static_gain: 1.0
