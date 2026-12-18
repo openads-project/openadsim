@@ -9,14 +9,14 @@ services:
     version: 0.2.13-2
   triton-server:
     chart: oci://ghcr.io/openads-project/openads-helm/triton-server
-    version: 26.07
+    version: "26.07"
   # nested charts in https://github.com/openads-project/carla-simulator/tree/main/deployment/helm
   carla-server:
     chart: oci://ghcr.io/openads-project/carla-simulator/helm/carla-server
-    version: 1.0.0-1.0.1
+    version: 1.0.0-1.0.2
   carla-client:
     chart: oci://ghcr.io/openads-project/carla-simulator/helm/carla-client
-    version: 1.0.0-1.0.1
+    version: 1.0.0-1.0.2
   # nested charts in https://github.com/openads-project/carla-ros-bridge/tree/main/deployment/helm
   carla-ackermann-control:
     chart: oci://ghcr.io/openads-project/carla-ros-bridge/helm/carla-ackermann-control
