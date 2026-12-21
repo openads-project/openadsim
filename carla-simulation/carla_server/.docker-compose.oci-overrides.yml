@@ -2,7 +2,7 @@
 # `openadstack/openadstack/utils/scripts/render_compose_sources.py --root-dir carla-simulation`
 
 include:
-  - oci://ghcr.io/openads-project/carla-simulator/compose:v1.0.0-1.0.0-carla-server
+  - oci://ghcr.io/openads-project/carla-simulator/compose/carla-server:v1.0.0-1.0.2
 
 services:
 
@@ -15,6 +15,8 @@ services:
     extends:
       file: ../../openadstack/openadstack/utils/compose/docker-compose.template.yml
       service: gpu-x11-service
+    environment:
+      START_UNIX_TIME_STAMP: 0
     command:
       - /bin/bash
       - -ic
@@ -26,6 +28,7 @@ services:
           --ros2 \
           --rmw=zenoh \
           -carla-rpc-port=$${CARLA_PORT} \
+          -carla-start-time=$${START_UNIX_TIME_STAMP} \
           -ENGINEINI=/openadsim/DefaultEngine.ini
     volumes:
       - ./DefaultEngine.ini:/openadsim/DefaultEngine.ini:ro
@@ -45,4 +48,5 @@ services:
           --ros2 \
           --rmw=zenoh \
           -carla-rpc-port=$${CARLA_PORT} \
+          -carla-start-time=$${START_UNIX_TIME_STAMP} \
           -ENGINEINI=/openadsim/DefaultEngine.ini

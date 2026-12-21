@@ -6,34 +6,34 @@ services:
   # charts centrally maintained in https://github.com/openads-project/openads-helm/tree/main/charts
   zenoh-router:
     chart: oci://ghcr.io/openads-project/openads-helm/zenoh-router
-    version: 0.2.10
+    version: 0.2.13-2
   triton-server:
     chart: oci://ghcr.io/openads-project/openads-helm/triton-server
-    version: "26.05"
+    version: "26.07"
   # nested charts in https://github.com/openads-project/carla-simulator/tree/main/deployment/helm
   carla-server:
     chart: oci://ghcr.io/openads-project/carla-simulator/helm/carla-server
-    version: 1.0.0-1.0.0
+    version: 1.0.0-1.0.2
   carla-client:
     chart: oci://ghcr.io/openads-project/carla-simulator/helm/carla-client
-    version: 1.0.0-1.0.0
+    version: 1.0.0-1.0.2
   # nested charts in https://github.com/openads-project/carla-ros-bridge/tree/main/deployment/helm
   carla-ackermann-control:
     chart: oci://ghcr.io/openads-project/carla-ros-bridge/helm/carla-ackermann-control
-    version: 1.0.0-1.0.0-carla-ackermann-control
+    version: 1.0.0-1.1.0
   carla-manual-control:
     chart: oci://ghcr.io/openads-project/carla-ros-bridge/helm/carla-manual-control
-    version: 1.0.0-1.0.0-carla-manual-control
+    version: 1.0.0-1.1.0
   carla-ros-bridge:
     chart: oci://ghcr.io/openads-project/carla-ros-bridge/helm/carla-ros-bridge
-    version: 1.0.0-1.0.0-carla-ros-bridge
+    version: 1.0.0-1.1.0
   carla-spawn-objects:
     chart: oci://ghcr.io/openads-project/carla-ros-bridge/helm/carla-spawn-objects
-    version: 1.0.0-1.0.0-carla-spawn-objects
+    version: 1.0.0-1.1.0
   # nested chart in https://github.com/openads-project/carla-scenario-runner/tree/main/deployment/helm
   carla-scenario-runner-ros-automated-testing: &scenario-runner
     chart: oci://ghcr.io/openads-project/carla-scenario-runner/helm/carla-scenario-runner-ros
-    version: 1.0.0-1.0.0
+    version: 1.0.0-1.0.2
     volume_policies:
       /scenarios: bind
   carla-scenario-runner-ros-manual-testing: *scenario-runner

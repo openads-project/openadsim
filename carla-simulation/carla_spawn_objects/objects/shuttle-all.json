@@ -27,11 +27,11 @@
                 },
                 {
                     "type": "sensor.pseudo.objects",
-                    "id": "objects"
+                    "id": "global_object_list"
                 },
                 {
                     "type": "sensor.pseudo.ideal_objects",
-                    "id": "ideal_objects",
+                    "id": "object_list",
                     "range": 75.0
                 },
                 {
