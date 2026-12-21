@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
 ros2 bag record \
+  --use-sim-time \
   /rosout \
   /tf \
   /tf_static \
