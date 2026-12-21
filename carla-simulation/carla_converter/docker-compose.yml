@@ -15,7 +15,7 @@ services:
     extends:
       file: ../../openadstack/openadstack/utils/compose/docker-compose.template.yml
       service: ros2-service
-    image: ghcr.io/openads-project/carla_converter:latest_improve-docs_ci # v1.5.1
+    image: ghcr.io/openads-project/carla_converter:v1.5.1
     environment:
       # --- name ------
       # NAMESPACE: /

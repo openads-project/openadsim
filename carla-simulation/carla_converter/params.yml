@@ -8,7 +8,7 @@
     ego_data_actors: "ego_vehicle"      # publish ~/<actor>/ego_data
     object_list_actors: "ego_vehicle"   # publish ~/<actor>/object_list in the actor frame: objects of /carla/<actor>/object_list if published, else of /carla/objects
 
-    # V2X messages, valid only if the simulation time is Unix time (START_UNIX_TIME_STAMP of the CARLA server)
+    # V2X messages, valid only if the simulation time is Unix time
     cam_actors: ""                      # publish CAMs to ~/<actor>/etsi_cam
     # share of all vehicles on the map that send CAMs [%]: cam_actors count towards it, further vehicles are selected up
     # to the nearest number of vehicles; -1: disabled
