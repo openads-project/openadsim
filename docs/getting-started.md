@@ -104,7 +104,12 @@ You may use the `W/A/S/D` keys in the manual control window to drive the vehicle
 
 ### 5. Let OpenADStack Control the Vehicle
 
-In many setups, OpenADStack can take over control of the vehicle. For this to happen, you need to trigger route planning in RViz with the `Plan Route` tool. If activated manual driving before, press `B` in the manual control window to hand back control to OpenADStack. You can replan the route in RViz at any time.
+In many setups, OpenADStack can take over control of the vehicle. For this to happen, you need to trigger route planning in RViz:
+
+- **`PlanRoutePanel`**: Select a saved route such as `campus-clockwise` or a random destination and click `Plan Route`. Enable `Continuous planning` to repeat the waypoint route or to keep driving to new random destinations. The panel shows the route progress, and `Cancel Route` cancels the active route.
+- **`Plan Route` tool**: Select the tool in the RViz toolbar and set a destination on the map.
+
+If activated manual driving before, press `B` in the manual control window to hand back control to OpenADStack. You can replan the route in RViz at any time.
 
 ![OpenADSim RViz view](assets/rviz.gif)
 
