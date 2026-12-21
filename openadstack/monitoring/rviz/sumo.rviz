@@ -38,9 +38,8 @@ Panels:
     SyncSource: ""
   - Class: rviz_carla_plugin/CarlaControl
     Name: CarlaControl
-  - Action Client Node: /plan_route_action_client
+  - Action Client Node: /planning/plan_route_action_client
     Class: plan_route_panel/PlanRoutePanel
-    LL2 Map Server Name: /localization/lanelet2_map_server
     Name: PlanRoutePanel
     Status Action: /planning/lanelet2_route_planning/plan_route
   - Class: rviz_common/Transformation
