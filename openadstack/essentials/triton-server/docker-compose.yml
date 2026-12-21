@@ -13,3 +13,7 @@ services:
           subpath: models
         target: /models
         read_only: true
+      - triton-engine-cache:/trt-engine-cache
+
+volumes:
+  triton-engine-cache:
