@@ -30,6 +30,7 @@ services:
       # shipped with CARLA (peer mode, tcp/localhost:7447).
       ZENOH_CONFIG_OVERRIDE: >-
         connect/endpoints=["tcp/zenoh-router:7447"]
+      START_UNIX_TIME_STAMP: 0
     # command:
     #   - /bin/bash
     #   - -ic
@@ -50,6 +51,7 @@ services:
           --ros2 \
           --rmw=zenoh \
           -carla-rpc-port=$${CARLA_PORT} \
+          -carla-start-time=$${START_UNIX_TIME_STAMP} \
           -ENGINEINI=/openadsim/DefaultEngine.ini
     volumes:
       - ./DefaultEngine.ini:/openadsim/DefaultEngine.ini:ro
@@ -84,4 +86,5 @@ services:
           --ros2 \
           --rmw=zenoh \
           -carla-rpc-port=$${CARLA_PORT} \
+          -carla-start-time=$${START_UNIX_TIME_STAMP} \
           -ENGINEINI=/openadsim/DefaultEngine.ini

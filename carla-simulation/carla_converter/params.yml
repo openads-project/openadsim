@@ -6,14 +6,14 @@
 
     # ego data and object lists
     ego_data_actors: "ego_vehicle"      # publish ~/<actor>/ego_data
-    object_list_actors: "ego_vehicle"   # publish ~/<actor>/object_list: objects of /carla/objects in the actor frame
+    object_list_actors: "ego_vehicle"   # publish ~/<actor>/object_list in the actor frame: objects of /carla/<actor>/object_list if published, else of /carla/objects
 
-    # V2X messages, valid only if the simulation time is Unix time (START_UNIX_TIME_STAMP of the CARLA ROS bridge)
+    # V2X messages, valid only if the simulation time is Unix time (START_UNIX_TIME_STAMP of the CARLA server)
     cam_actors: ""                      # publish CAMs to ~/<actor>/etsi_cam
     # share of all vehicles on the map that send CAMs [%]: cam_actors count towards it, further vehicles are selected up
     # to the nearest number of vehicles; -1: disabled
     cam_penetration_rate: -1.0
-    cpm_actors: ""                      # publish CPMs to ~/<actor>/cpm from the sensor /carla/<actor>/object_list
+    cpm_actors: ""                      # publish CPMs to ~/<actor>/cpm from /carla/<actor>/object_list
     cpm_topic_pattern: ""               # regex of further ObjectList topics to publish CPMs for; empty: none
 
     # variances of the published states, 0: ideal ground truth
