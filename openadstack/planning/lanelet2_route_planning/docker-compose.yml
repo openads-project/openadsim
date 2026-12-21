@@ -7,7 +7,6 @@ services:
     extends:
       file: ../../openadstack/planning/lanelet2_route_planning/docker-compose.yml
       service: planning.lanelet2-route-planning
-    image: ghcr.io/openads-project/lanelet2_route_planning:latest_panel-improvements_ci # TODO wait for release
     environment:
       PARAMS: /params.yml
     volumes:
@@ -20,7 +19,7 @@ services:
     extends:
       file: ../../openadstack/utils/compose/docker-compose.template.yml
       service: ros2-service
-    image: ghcr.io/openads-project/lanelet2_route_planning:latest_panel-improvements_ci # wait for release
+    image: ghcr.io/openads-project/lanelet2_route_planning:v2.2.0
     environment:
       # --- name ------
       NAMESPACE: /planning
